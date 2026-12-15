@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#D62976">
+<title>원데이랩 파트너 · 강사 대시보드</title>
+<link rel="stylesheet" href="../assets/base.css?v=20261215">
+<link rel="stylesheet" href="../assets/dash.css?v=20261215">
+</head>
+<body>
+<header class="dtop">
+  <div class="wrap dtop-in">
+    <a class="dlogo" href="./"><i aria-hidden="true"></i>원데이랩 <span>파트너</span></a>
+    <label class="studio-pick"><span class="sr">스튜디오 선택</span><select class="field" id="studio"></select></label>
+    <a class="btn sm" href="../" id="viewShop">내 클래스 고객 화면 →</a>
+  </div>
+</header>
+
+<main class="wrap dmain">
+  <section class="hello">
+    <div>
+      <p class="muted" id="hMeta"></p>
+      <h1 id="hName"></h1>
+    </div>
+    <div class="seg" id="monthSeg" role="group" aria-label="기준 월"></div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="cols">
+    <div class="panel">
+      <div class="panel-h"><h2>월별 추이</h2><span class="sub">막대를 누르면 그 달 기준으로 바뀝니다</span>
+        <div class="right seg" id="metricSeg"></div></div>
+      <div class="panel-b"><svg class="chart" id="trend"></svg></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>12월 수업 일정</h2><span class="sub" id="calSub"></span></div>
+      <div class="panel-b">
+        <div class="cal" id="cal"></div>
+        <div class="day-list" id="dayList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><h2>개선 포인트</h2><span class="sub">같은 카테고리 평균과 비교해 자동으로 찾은 항목</span></div>
+    <div class="panel-b insights" id="insights"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h"><h2>내 클래스</h2><span class="sub" id="clsSub"></span>
+      <div class="right"><input class="field" id="clsQ" placeholder="클래스 이름 검색" style="height:36px;width:200px"></div></div>
+    <div class="panel-b scroll">
+      <table class="stack" id="clsTable">
+        <thead><tr>
+          <th class="sort" data-k="t">클래스</th><th class="sort r" data-k="p">1인 가격</th><th class="sort r" data-k="rt">평점</th>
+          <th class="sort r" data-k="n">누적 예약</th><th>최근 12개월 예약</th><th class="sort r" data-k="cx">취소율</th><th class="sort r" data-k="duo">2인 이상</th><th>상태</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+  <p class="muted foot-note">스튜디오는 시연을 위해 같은 지역·카테고리의 클래스를 묶어 만든 것입니다. 정산 예정액 = 정가 − 플랫폼 수수료(쿠폰 할인은 플랫폼 부담), 취소 건은 제외.</p>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer wide" id="clsDrawer" aria-label="클래스 상세"><div class="drawer-h"><h2 id="cdTitle"></h2><button class="icon-btn" data-close aria-label="닫기"></button></div><div class="drawer-b" id="cdBody"></div></aside>
+
+<script src="../data/common.js?v=20261215"></script>
+<script src="../data/host.js?v=20261215"></script>
+<script src="../assets/ui.js?v=20261215"></script>
+<script src="../assets/host.js?v=20261215"></script>
+</body>
+</html>

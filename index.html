@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#D62976">
+<title>원데이랩 · 하루 만에 배우는 원데이클래스</title>
+<meta name="description" content="공예·베이킹·드로잉·플라워 등 320개 원데이클래스를 지역별로 찾고 바로 예약하세요.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/base.css?v=20261215c">
+<link rel="stylesheet" href="assets/shop.css?v=20261215c">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="./" aria-label="원데이랩 홈"><i aria-hidden="true"></i>원데이랩</a>
+    <form class="search" role="search" id="searchForm">
+      <span class="s-ico" aria-hidden="true"></span>
+      <input id="q" type="search" placeholder="배우고 싶은 클래스를 찾아보세요" autocomplete="off" aria-label="클래스 검색" aria-controls="suggest">
+      <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+    </form>
+    <nav class="top-act">
+      <button class="icon-btn" id="openWish" aria-label="찜 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.5-9.4-9.2C1.2 7.7 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3c1.4-1.9 3-3 5-3c3.4 0 5.8 3.2 4.4 6.8c-1.9 4.7-9.4 9.2-9.4 9.2z"/></svg><b class="count" id="wishN"></b></button>
+      <button class="icon-btn" id="openBook" aria-label="예약 내역"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b class="count" id="bookN"></b></button>
+    </nav>
+  </div>
+  <div class="wrap cats-bar scroll" id="catBar"></div>
+</header>
+
+<main>
+  <!-- 1. 메인 배너 : 5초마다 넘어가고, 손으로 넘기거나 끌 수 있음 -->
+  <section class="wrap hero carousel" id="hero" aria-roledescription="carousel" aria-label="기획전">
+    <div class="viewport"><div class="track" id="heroTrack" tabindex="0"></div></div>
+    <div class="hero-ctl">
+      <div class="dots" id="heroDots"></div>
+      <span class="hero-num num" id="heroNum"></span>
+      <button class="car-play" id="heroPlay"></button>
+    </div>
+    <button class="car-btn hero-prev" id="heroPrev" aria-label="이전 배너"></button>
+    <button class="car-btn hero-next" id="heroNext" aria-label="다음 배너"></button>
+  </section>
+
+  <!-- 2. 지도로 찾기 -->
+  <section class="wrap sec" id="region">
+    <div class="sec-h">
+      <div><h2>지도로 클래스 찾기</h2><p class="muted">지역을 고르거나, 지도를 눌러 그 자리 주변의 클래스를 찾아보세요.</p></div>
+    </div>
+    <div class="region">
+      <div class="map-box">
+        <div class="map" id="map" aria-label="클래스 지도"></div>
+        <div class="map-tools">
+          <button class="btn primary sm" id="nearMe"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 주변 찾기</button>
+          <div class="seg" id="radius" role="group" aria-label="찾는 반경"><button data-km="1">1km</button><button data-km="3" aria-pressed="true">3km</button><button data-km="5">5km</button><button data-km="10">10km</button></div>
+          <button class="btn sm" id="mapAll">전국 보기</button>
+        </div>
+        <p class="map-note">지도를 누르면 그 자리를 기준으로 찾아요. 공방 위치는 데모용 예시 좌표예요.</p>
+      </div>
+      <div class="region-r">
+        <div class="region-chips scroll" id="regionChips"></div>
+        <h3 class="region-title" id="regionTitle"></h3>
+        <div class="region-stats" id="regionStats"></div>
+        <div class="carousel rail" id="regionRail">
+          <div class="track" id="regionTrack"></div>
+          <div class="rail-ctl"><button class="car-play" id="regionPlay"></button><button class="car-btn" id="regionPrev" aria-label="이전"></button><button class="car-btn" id="regionNext" aria-label="다음"></button></div>
+        </div>
+        <button class="btn more-region" id="regionAll"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 카테고리 -->
+  <section class="wrap sec">
+    <div class="sec-h"><h2>무엇을 만들어 볼까요?</h2></div>
+    <div class="cat-grid" id="catGrid"></div>
+  </section>
+
+  <!-- 4. 추천 줄 -->
+  <section class="wrap sec" id="rails"></section>
+
+  <!-- 5. 전체 클래스 -->
+  <section class="wrap sec" id="explore">
+    <div class="sec-h"><div><h2>모든 클래스</h2><p class="muted" id="exCount"></p></div>
+      <select class="field sort" id="sort" aria-label="정렬">
+        <option value="rec">추천순</option><option value="hot">인기순</option><option value="rating">평점순</option><option value="review">후기 많은 순</option><option value="low">낮은 가격순</option><option value="high">높은 가격순</option>
+      </select>
+    </div>
+    <div class="filters">
+      <div class="f-row scroll" id="fCat"></div>
+      <div class="f-row f-wrap">
+        <select class="field f-sel" id="fReg" aria-label="지역"></select>
+        <select class="field f-sel" id="fPrice" aria-label="가격">
+          <option value="">가격 전체</option><option value="0-50000">5만원 이하</option><option value="50000-80000">5~8만원</option><option value="80000-120000">8~12만원</option><option value="120000-">12만원 이상</option>
+        </select>
+        <button class="chip" id="fTop" aria-pressed="false">★ 4.8 이상</button>
+        <button class="chip" id="fDuo" aria-pressed="false">둘이 듣기 좋은</button>
+        <button class="chip" id="fIn" aria-pressed="false">실내 클래스</button>
+        <button class="btn ghost sm" id="fReset">초기화</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="more"><button class="btn" id="moreBtn">더 보기</button></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a class="logo" href="./"><i aria-hidden="true"></i>원데이랩</a><p class="muted">하루 만에 배우고, 하루 만에 완성하는 클래스.</p></div>
+    <div class="foot-links"><a href="host/">강사로 활동하기</a><a href="admin/">운영 콘솔</a><a href="#explore">전체 클래스</a></div>
+    <p class="muted small">이 사이트는 기획 시연용입니다. 가격·평점·예약 수는 실제 주문 데이터(2025.01~2026.11)에서 계산했고, 클래스 이름과 그림은 시연을 위해 만든 것입니다. 예약은 이 브라우저에만 저장됩니다.</p>
+  </div>
+</footer>
+
+<!-- 상세·예약 -->
+<div class="scrim" id="scrim"></div>
+<div class="modal" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden></div>
+<aside class="drawer" id="wishDrawer" aria-label="찜 목록"><div class="drawer-h"><h2>찜한 클래스</h2><button class="icon-btn" data-close aria-label="닫기"></button></div><div class="drawer-b" id="wishList"></div></aside>
+<aside class="drawer" id="bookDrawer" aria-label="예약 내역"><div class="drawer-h"><h2>예약 내역</h2><button class="icon-btn" data-close aria-label="닫기"></button></div><div class="drawer-b" id="bookList"></div></aside>
+
+<script src="data/common.js?v=20261215c"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="assets/ui.js?v=20261215c"></script>
+<script src="assets/shop.js?v=20261215c"></script>
+</body>
+</html>

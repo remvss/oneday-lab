@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#D62976">
+<title>원데이랩 운영 콘솔</title>
+<link rel="stylesheet" href="../assets/base.css?v=20261215">
+<link rel="stylesheet" href="../assets/dash.css?v=20261215">
+<link rel="stylesheet" href="../assets/admin.css?v=20261215">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" id="side" aria-label="메뉴"></nav>
+  <div>
+    <nav class="mob-nav" id="mobNav" aria-label="메뉴"></nav>
+    <main class="amain">
+
+      <!-- 개요 -->
+      <section class="view" id="v-overview">
+        <div class="view-h"><div><h1 id="ovTitle"></h1><p id="ovSub"></p></div>
+          <div class="seg" id="rangeSeg"><button data-r="12" aria-pressed="true">최근 12개월</button><button data-r="0" aria-pressed="false">전체</button></div></div>
+        <div class="kpis" id="kpiMain"></div>
+        <div class="kpis small" id="kpiSub"></div>
+        <div class="panel">
+          <div class="panel-h"><h2>월별 추이</h2><span class="sub">막대를 누르면 그 달의 카드 값이 바뀝니다</span><div class="right seg" id="metricSeg"></div></div>
+          <div class="panel-b"><svg class="chart" id="trend" style="height:300px"></svg></div>
+        </div>
+        <div class="cols eq">
+          <div class="panel"><div class="panel-h"><h2>카테고리별 공헌이익</h2><span class="sub">2026년 9~11월 · 누르면 주문 목록으로</span></div><div class="panel-b" id="catBars"></div></div>
+          <div class="panel"><div class="panel-h"><h2>유입 채널</h2><span class="sub">2026년 1~11월</span></div><div class="panel-b scroll"><table id="chTable"></table></div></div>
+        </div>
+      </section>
+
+      <!-- 주문 -->
+      <section class="view" id="v-orders" hidden>
+        <div class="view-h"><div><h1>주문</h1><p>2026년 9~11월 주문 · 행을 누르면 상세, 체크해서 한꺼번에 처리</p></div>
+          <div class="right" style="display:flex;gap:8px"><button class="btn sm" id="csvBtn">CSV 내려받기</button></div></div>
+        <div class="panel">
+          <div class="ofilters">
+            <input class="field" id="oQ" placeholder="주문번호·회원·클래스 검색" type="search">
+            <select class="field" id="oMonth"><option value="">전체 기간</option><option value="0">9월</option><option value="1">10월</option><option value="2">11월</option></select>
+            <select class="field" id="oStatus"></select>
+            <select class="field" id="oCh"></select>
+            <select class="field" id="oCat"></select>
+            <button class="chip" id="oCoupon" aria-pressed="false">쿠폰 사용</button>
+            <button class="chip" id="oLoss" aria-pressed="false">적자 주문</button>
+          </div>
+          <div class="bulk" id="bulk" hidden><b id="bulkN"></b><button class="btn sm" data-bulk="completed">수강 완료로</button><button class="btn sm" data-bulk="no_show">노쇼로</button><button class="btn sm" data-bulk="cancelled">취소 처리</button><button class="btn ghost sm" id="bulkClear">선택 해제</button></div>
+          <div class="scroll"><table class="otable" id="oTable">
+            <thead><tr><th><input type="checkbox" id="oAll" aria-label="이 페이지 모두 선택"></th><th class="sort" data-k="0">주문</th><th class="sort" data-k="1">주문일</th><th>클래스</th><th>채널</th><th class="sort r" data-k="7">인원</th><th class="sort r" data-k="8">정가</th><th class="sort r" data-k="9">할인</th><th class="sort r" data-k="10">공헌이익</th><th>상태</th></tr></thead>
+            <tbody></tbody></table></div>
+          <div class="pager"><span id="oInfo" class="muted"></span><div><button class="btn sm" id="oPrev">이전</button><button class="btn sm" id="oNext">다음</button></div></div>
+        </div>
+      </section>
+
+      <!-- 클래스 심사 -->
+      <section class="view" id="v-classes" hidden>
+        <div class="view-h"><div><h1>클래스 심사</h1><p>카드를 끌어 상태를 바꿉니다. 처음 분류: 취소율 13% 이상 또는 평점 4.62 미만이면 ‘점검 필요’</p></div>
+          <div class="right" style="display:flex;gap:8px;flex-wrap:wrap"><select class="field" id="kCat" style="height:36px;width:auto"></select><input class="field" id="kQ" placeholder="클래스 검색" style="height:36px;width:180px"><button class="btn sm" id="kReset">처음 분류로</button></div></div>
+        <div class="kanban" id="kanban"></div>
+      </section>
+
+      <!-- 강사 -->
+      <section class="view" id="v-hosts" hidden>
+        <div class="view-h"><div><h1>강사(스튜디오)</h1><p>2026년 9~11월 기준 · 이름을 누르면 그 강사의 대시보드로 이동</p></div></div>
+        <div class="panel"><div class="panel-b scroll"><table class="stack" id="hTable"></table></div></div>
+      </section>
+
+      <!-- 쿠폰 시뮬레이터 -->
+      <section class="view" id="v-coupons" hidden>
+        <div class="view-h"><div><h1>쿠폰 정책 시뮬레이터</h1><p>2026년 9~11월 주문 중 쿠폰을 쓴 주문에 새 규칙을 적용했을 때</p></div></div>
+        <div class="cols">
+          <div class="panel"><div class="panel-b sim">
+            <div class="presets" id="presets"></div>
+            <label>할인 금액 <output id="oAmt"></output><input type="range" id="sAmt" min="0" max="20000" step="1000"></label>
+            <label>결제 금액 대비 상한 <output id="oCap"></output><input type="range" id="sCap" min="0" max="30" step="1"></label>
+            <label>최소 인원 <output id="oMin"></output><input type="range" id="sMin" min="1" max="4" step="1"></label>
+          </div></div>
+          <div class="panel"><div class="panel-b" id="simOut"></div></div>
+        </div>
+      </section>
+
+      <!-- 재구매 -->
+      <section class="view" id="v-cohort" hidden>
+        <div class="view-h"><div><h1>재구매 코호트</h1><p>첫 구매 달별로, 며칠 안에 다시 구매했는지 · 아직 기간이 다 지나지 않은 칸은 비워 둠</p></div></div>
+        <div class="panel"><div class="panel-b scroll"><table class="cohort" id="cohort"></table></div></div>
+      </section>
+
+      <!-- 데이터 품질 -->
+      <section class="view" id="v-quality" hidden>
+        <div class="view-h"><div><h1>데이터 품질</h1><p>원본 시트를 DB로 옮기며 찾은 문제와 DB에서 막은 방법</p></div></div>
+        <div class="qgrid" id="quality"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="oDrawer" aria-label="주문 상세"><div class="drawer-h"><h2 id="odTitle">주문 상세</h2><button class="icon-btn" data-close aria-label="닫기"></button></div><div class="drawer-b" id="odBody"></div></aside>
+
+<script src="../data/common.js?v=20261215"></script>
+<script src="../data/admin.js?v=20261215"></script>
+<script src="../assets/ui.js?v=20261215"></script>
+<script src="../assets/admin.js?v=20261215"></script>
+</body>
+</html>
