@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#D62976">
+<title>로그인 · 원데이랩</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/base.css?v=20261216t">
+<link rel="stylesheet" href="assets/login.css?v=20261216t">
+</head>
+<body>
+<main class="auth">
+  <section class="auth-art" aria-hidden="true">
+    <img src="img/sub/ceramic.jpg" alt="">
+    <div class="auth-art-txt"><b>하루 만에 배우고,<br>하루 만에 완성하는 클래스</b><span>공예·베이킹·드로잉·플라워 320개 원데이클래스</span></div>
+  </section>
+
+  <section class="auth-box">
+    <a class="logo" href="./" aria-label="원데이랩 홈"><i aria-hidden="true"></i>원데이랩</a>
+
+    <div class="tabs" role="tablist" aria-label="로그인 또는 회원가입">
+      <button role="tab" id="tLogin" aria-selected="true" aria-controls="loginForm">로그인</button>
+      <button role="tab" id="tJoin" aria-selected="false" aria-controls="joinForm">회원가입</button>
+    </div>
+
+    <!-- 로그인 -->
+    <form id="loginForm" class="form" role="tabpanel" aria-labelledby="tLogin" novalidate>
+      <h1>다시 오셨네요</h1>
+      <p class="muted">이메일로 로그인하고 예약 내역을 확인하세요.</p>
+      <label class="fld"><span>이메일</span><input id="lEmail" type="email" autocomplete="username" placeholder="you@example.com" required><em class="err"></em></label>
+      <label class="fld"><span>비밀번호</span>
+        <span class="pw"><input id="lPw" type="password" autocomplete="current-password" placeholder="비밀번호" required><button type="button" class="eye" aria-label="비밀번호 보기" aria-pressed="false">보기</button></span>
+        <em class="err"></em></label>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="lKeep" checked><span>로그인 상태 유지</span></label>
+        <button type="button" class="link" id="forgot">비밀번호를 잊으셨나요?</button>
+      </div>
+      <p class="form-err" id="lErr" role="alert"></p>
+      <button class="btn primary big" type="submit">로그인</button>
+      <p class="switch">아직 회원이 아니신가요? <button type="button" class="link" data-go="join">회원가입</button></p>
+    </form>
+
+    <!-- 회원가입 -->
+    <form id="joinForm" class="form" role="tabpanel" aria-labelledby="tJoin" novalidate hidden>
+      <h1>원데이랩 시작하기</h1>
+      <p class="muted">가입하면 첫 수강 3,000원 할인 쿠폰을 드려요.</p>
+      <label class="fld"><span>이름</span><input id="jName" autocomplete="name" maxlength="20" placeholder="홍길동" required><em class="err"></em></label>
+      <label class="fld"><span>이메일</span><input id="jEmail" type="email" autocomplete="email" placeholder="you@example.com" required><em class="err"></em></label>
+      <label class="fld"><span>비밀번호</span>
+        <span class="pw"><input id="jPw" type="password" autocomplete="new-password" placeholder="8자 이상, 영문과 숫자 포함" required><button type="button" class="eye" aria-label="비밀번호 보기" aria-pressed="false">보기</button></span>
+        <span class="meter" aria-hidden="true"><i id="jMeter"></i></span>
+        <em class="err"></em></label>
+      <label class="fld"><span>비밀번호 확인</span><input id="jPw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" required><em class="err"></em></label>
+      <label class="chk"><input type="checkbox" id="jAgree"><span><b class="req">필수</b> 이용약관과 개인정보 수집에 동의해요</span></label>
+      <em class="err" id="jAgreeErr"></em>
+      <p class="form-err" id="jErr" role="alert"></p>
+      <button class="btn primary big" type="submit">가입하고 시작하기</button>
+      <p class="switch">이미 회원이신가요? <button type="button" class="link" data-go="login">로그인</button></p>
+    </form>
+
+    <a class="browse" href="./">로그인 없이 둘러볼게요 →</a>
+    <p class="demo">시연용 로그인이에요. 입력한 정보는 서버로 보내지 않고 이 브라우저에만 저장돼요. 평소 쓰는 비밀번호는 넣지 마세요.</p>
+  </section>
+</main>
+
+<script src="assets/ui.js?v=20261216t"></script>
+<script src="assets/login.js?v=20261216t"></script>
+</body>
+</html>
