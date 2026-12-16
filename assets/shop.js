@@ -38,7 +38,11 @@
   }
 
   // ---------- 카드 ----------
-  const thumb = c => art(c.c, CAT[c.c].color, c.id, { label: CAT[c.c].name });
+  // 클래스 사진: 소분류마다 실사 사진(없으면 그림)
+  const PH = window.PHOTOS || {};
+  const thumb = (c, eager) => PH[c.s]
+    ? `<img src="img/sub/${c.s}.jpg" alt="${esc(c.t.replace(/^\[[^\]]*\]\s*/, ""))} 사진" ${eager ? "" : 'loading="lazy"'} decoding="async" width="800" height="600">`
+    : art(c.c, CAT[c.c].color, c.id, { label: CAT[c.c].name });
   const kmTxt = km => km < 1 ? Math.round(km * 1000 / 10) * 10 + "m" : km.toFixed(1) + "km";
   function card(c, rank, km) {
     return `<article class="ccard" data-open="${c.id}" tabindex="0" aria-label="${esc(c.t)}">
@@ -109,11 +113,11 @@
     <text x="-40" y="36" text-anchor="middle" font-size="14" fill="#8A8F99" font-family="Pretendard Variable, sans-serif">${sub}</text>
     <text x="100" y="8" text-anchor="middle" font-size="16" font-weight="700" fill="${color}" font-family="Pretendard Variable, sans-serif">COUPON</text></g></svg>`;
   const slides = [
-    { bg: CAT[best.c].color, eyebrow: "이번 시즌 예약 1위", title: esc(best.t).replace(/^\[(.+?)\] /, "<small>$1</small>"), desc: `최근 3개월 ${fmt(best.hot)}건 예약 · 평점 ${best.rt.toFixed(1)} · 1인 ${won(best.p)}`, cta: "클래스 보기", act: () => openDetail(best.id), pic: thumb(best) },
+    { bg: CAT[best.c].color, eyebrow: "이번 시즌 예약 1위", title: esc(best.t).replace(/^\[(.+?)\] /, "<small>$1</small>"), desc: `최근 3개월 ${fmt(best.hot)}건 예약 · 평점 ${best.rt.toFixed(1)} · 1인 ${won(best.p)}`, cta: "클래스 보기", act: () => openDetail(best.id), pic: thumb(best, true) },
     { bg: "#D62976", eyebrow: "새 쿠폰", title: "친구와 둘이 들으면<br>5,000원 할인", desc: "2명 이상 예약하면 자동으로 적용돼요. 결제 금액의 10%까지 할인됩니다.", cta: "둘이 듣기 좋은 클래스", act: () => setFilter({ duo: true }), pic: ticket("5,000원", "2인 이상 예약 시", "#D62976") },
-    { bg: CAT[topCat].color, eyebrow: "요즘 많이 찾는 카테고리", title: `${esc(CAT[topCat].name)}<br>클래스 모아보기`, desc: `${cls.filter(c => c.c === topCat).length}개 클래스 · 최근 3개월 ${fmt(cls.filter(c => c.c === topCat).reduce((t, c) => t + c.hot, 0))}건 예약`, cta: "카테고리 보기", act: () => setFilter({ cat: topCat }), pic: art(topCat, CAT[topCat].color, "hero-" + topCat, { label: CAT[topCat].name }) },
+    { bg: CAT[topCat].color, eyebrow: "요즘 많이 찾는 카테고리", title: `${esc(CAT[topCat].name)}<br>클래스 모아보기`, desc: `${cls.filter(c => c.c === topCat).length}개 클래스 · 최근 3개월 ${fmt(cls.filter(c => c.c === topCat).reduce((t, c) => t + c.hot, 0))}건 예약`, cta: "카테고리 보기", act: () => setFilter({ cat: topCat }), pic: thumb(cls.filter(c => c.c === topCat).sort((a, b) => b.hot - a.hot)[0], true) },
     { bg: "#16181D", eyebrow: "처음이라면", title: "첫 수강은<br>3,000원 할인", desc: "원데이랩에서 처음 예약할 때 자동으로 적용돼요. 결제 금액의 5%까지 할인됩니다.", cta: "추천 클래스 보기", act: () => setFilter({ sort: "rec" }), pic: ticket("3,000원", "첫 예약 시", "#16181D") },
-    { bg: CAT[topRated.c].color, eyebrow: "후기 200개 이상 중 평점 1위", title: esc(topRated.t).replace(/^\[(.+?)\] /, "<small>$1</small>"), desc: `평점 ${topRated.rt.toFixed(2)} · 후기 ${fmt(topRated.rc)}개 · 1인 ${won(topRated.p)}`, cta: "후기 보기", act: () => openDetail(topRated.id), pic: thumb(topRated) },
+    { bg: CAT[topRated.c].color, eyebrow: "후기 200개 이상 중 평점 1위", title: esc(topRated.t).replace(/^\[(.+?)\] /, "<small>$1</small>"), desc: `평점 ${topRated.rt.toFixed(2)} · 후기 ${fmt(topRated.rc)}개 · 1인 ${won(topRated.p)}`, cta: "후기 보기", act: () => openDetail(topRated.id), pic: thumb(topRated, true) },
   ];
   $("#heroTrack").innerHTML = slides.map((s, i) => `<div class="slide" style="background:${s.bg};--bg:${s.bg}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${slides.length}">
       <div class="txt"><span class="eyebrow">${s.eyebrow}</span><h2>${s.title}</h2><p>${esc(s.desc)}</p><button class="btn" data-slide="${i}">${s.cta} →</button></div>
@@ -200,17 +204,22 @@
   const DC = {}; studios.forEach(h => (DC[h.dc] ||= []).push(h));
   const dcN = code => (DC[code] || []).reduce((t, h) => t + byHost[h.id].length, 0);
   const maxDc = Math.max(...Object.keys(DC).map(dcN));
-  const fillOf = n => n ? `rgba(214,41,118,${(.14 + .5 * Math.sqrt(n / maxDc)).toFixed(2)})` : "#FFFFFF";
   const DCF = Object.fromEntries(window.DISTRICTS.features.map(f => [f.properties.code, f.properties]));
   let selDc = null;
-  const styleOf = f => f.properties.code === selDc
-    ? { fillColor: fillOf(dcN(f.properties.code)), fillOpacity: 1, color: "#D62976", weight: 3 }
-    : { fillColor: fillOf(dcN(f.properties.code)), fillOpacity: 1, color: "#E3B7C9", weight: 1 };
+  // 시·도마다 키컬러 스펙트럼(보라~청보라)에서 조금씩 다른 연보라, 클래스가 많을수록 살짝 진하게
+  const HUE = { "서울": 272, "인천": 252, "경기": 262, "강원": 246, "충북": 282, "충남": 292, "세종": 286, "대전": 276, "전북": 300, "전남": 294,
+    "광주": 284, "경북": 256, "경남": 268, "대구": 250, "울산": 278, "부산": 288, "제주": 298 };
+  const fillOf = (p, n) => `hsl(${HUE[p.prov]}, ${n ? 62 : 48}%, ${(n ? 88 - 14 * Math.sqrt(n / maxDc) : 93).toFixed(1)}%)`;
+  const styleOf = f => {
+    const p = f.properties, n = dcN(p.code);
+    return p.code === selDc ? { fillColor: fillOf(p, n), fillOpacity: 1, color: "#6D3FB8", weight: 3 }
+      : { fillColor: fillOf(p, n), fillOpacity: 1, color: "#FFFFFF", weight: 1.2 };
+  };
   const DCL = L.geoJSON(window.DISTRICTS, { renderer: svgR, style: styleOf, onEachFeature: (f, l) => {
     const p = f.properties, n = dcN(p.code);
     l.bindTooltip(`<b>${esc(p.prov)} ${esc(p.name)}</b><span>${n ? `클래스 ${n}개` : "아직 클래스 없음"}</span>`, { sticky: true, direction: "top", offset: [0, -8], className: "dc-tip" });
     l.on({
-      mouseover: () => { if (p.code !== selDc) l.setStyle({ color: "#D62976", weight: 2, fillColor: n ? fillOf(n) : "#FDEBF3" }); },
+      mouseover: () => { if (p.code !== selDc) l.setStyle({ color: "#8A5CD6", weight: 2.2 }); l.bringToFront(); },
       mouseout: () => DCL.resetStyle(l),
       click: e => setDistrict(p.code, e.latlng),
     });
@@ -299,7 +308,7 @@
     $$("#regionChips [data-reg]").forEach(b => b.setAttribute("aria-pressed", "false"));
     const km = KM();
     nearLayer.clearLayers();
-    L.circle(at, { radius: km * 1000, color: "#D62976", weight: 1.5, fillColor: "#D62976", fillOpacity: .07, interactive: false }).addTo(nearLayer);
+    L.circle(at, { radius: km * 1000, color: "#7E4FD6", weight: 1.5, fillColor: "#7E4FD6", fillOpacity: .08, interactive: false }).addTo(nearLayer);
     L.marker(at, { title: mine ? "내 위치" : "고른 위치", interactive: false, icon: L.divIcon({ className: "me-i", iconSize: [18, 18], html: '<span class="me"></span>' }) }).addTo(nearLayer);
     const ranked = studios.map(h => ({ h, d: dist(at, h) })).sort((a, b) => a.d - b.d);
     const inR = ranked.filter(x => x.d <= km);
@@ -526,6 +535,12 @@
 
   // ---------- 찜·예약 서랍 ----------
   const openDrawer = id => { closeAll(); dlg.hidden = true; $(id).classList.add("on"); scrim.classList.add("on"); document.body.style.overflow = "hidden"; };
+  $("#openCredits").onclick = () => {
+    const subName = Object.fromEntries(D.subs.map(x => [x.id, x.name]));
+    $("#creditList").innerHTML = `<p class="muted small" style="margin-bottom:12px">클래스 사진은 상업적 이용이 허락된 공개 라이선스 사진입니다(Openverse 검색). 사진은 분위기를 보여 주는 예시이며 실제 수업 모습과 다를 수 있어요.</p>`
+      + Object.entries(PH).map(([k, v]) => `<div class="credit"><img src="img/sub/${k}.jpg" alt="" loading="lazy"><div><b>${esc(subName[k] || k)}</b><small>${esc(v.by)} · ${esc(v.lic)}${v.mod ? " · 잘라서 사용" : ""}</small>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">원본 보기</a>` : ""}</div></div>`).join("");
+    openDrawer("#creditDrawer");
+  };
   $("#openWish").onclick = () => { renderWish(); openDrawer("#wishDrawer"); };
   $("#openBook").onclick = () => { renderBooks(); openDrawer("#bookDrawer"); };
   function renderWish() {

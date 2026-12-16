@@ -117,8 +117,8 @@ select.field { appearance: none; padding-right: 36px; background: var(--surface)
 /* ---------- 클래스 카드 ---------- */
 .ccard { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
 .ccard .thumb { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--line-2); }
-.ccard .thumb svg { width: 100%; height: 100%; transition: transform .5s var(--ease); }
-.ccard:hover .thumb svg { transform: scale(1.04); }
+.ccard .thumb svg, .ccard .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s var(--ease); }
+.ccard:hover .thumb img, .ccard:hover .thumb svg { transform: scale(1.04); }
 .ccard .heart { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .9); }
 .ccard .heart svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2; transition: transform .2s var(--ease); }
 .ccard .heart[aria-pressed="true"] svg { fill: var(--hot); stroke: var(--hot); }

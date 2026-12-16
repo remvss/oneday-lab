@@ -10,8 +10,8 @@
 <title>원데이랩 · 하루 만에 배우는 원데이클래스</title>
 <meta name="description" content="공예·베이킹·드로잉·플라워 등 320개 원데이클래스를 지역별로 찾고 바로 예약하세요.">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="assets/base.css?v=20261216g">
-<link rel="stylesheet" href="assets/shop.css?v=20261216g">
+<link rel="stylesheet" href="assets/base.css?v=20261216i">
+<link rel="stylesheet" href="assets/shop.css?v=20261216i">
 </head>
 <body>
 <header class="top">
@@ -108,8 +108,8 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div><a class="logo" href="./"><i aria-hidden="true"></i>원데이랩</a><p class="muted">하루 만에 배우고, 하루 만에 완성하는 클래스.</p></div>
-    <div class="foot-links"><a href="host/">강사로 활동하기</a><a href="admin/">운영 콘솔</a><a href="#explore">전체 클래스</a></div>
-    <p class="muted small">이 사이트는 기획 시연용입니다. 가격·평점·예약 수는 실제 주문 데이터(2025.01~2026.11)에서 계산했고, 클래스 이름과 그림은 시연을 위해 만든 것입니다. 예약은 이 브라우저에만 저장됩니다.</p>
+    <div class="foot-links"><a href="host/">강사로 활동하기</a><a href="admin/">운영 콘솔</a><a href="#explore">전체 클래스</a><button type="button" id="openCredits">사진 출처</button></div>
+    <p class="muted small">이 사이트는 기획 시연용입니다. 가격·평점·예약 수는 실제 주문 데이터(2025.01~2026.11)에서 계산했고, 클래스 이름은 시연을 위해 만든 것이고, 사진은 공개 라이선스 예시 사진입니다. 예약은 이 브라우저에만 저장됩니다.</p>
   </div>
 </footer>
 
@@ -124,13 +124,15 @@
     <div class="cm-col" role="listbox" aria-label="소분류" id="cmL3"></div>
   </div>
   <div class="cm-foot"><button class="btn" id="cmReset">초기화</button><button class="btn primary" id="cmGo"></button></div></aside>
+<aside class="drawer" id="creditDrawer" aria-label="사진 출처"><div class="drawer-h"><h2>사진 출처</h2><button class="icon-btn" data-close aria-label="닫기"></button></div><div class="drawer-b" id="creditList"></div></aside>
 <aside class="drawer" id="wishDrawer" aria-label="찜 목록"><div class="drawer-h"><h2>찜한 클래스</h2><button class="icon-btn" data-close aria-label="닫기"></button></div><div class="drawer-b" id="wishList"></div></aside>
 <aside class="drawer" id="bookDrawer" aria-label="예약 내역"><div class="drawer-h"><h2>예약 내역</h2><button class="icon-btn" data-close aria-label="닫기"></button></div><div class="drawer-b" id="bookList"></div></aside>
 
-<script src="data/districts.js?v=20261216g"></script>
-<script src="data/common.js?v=20261216g"></script>
+<script src="data/districts.js?v=20261216i"></script>
+<script src="data/photos.js?v=20261216i"></script>
+<script src="data/common.js?v=20261216i"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="assets/ui.js?v=20261216g"></script>
-<script src="assets/shop.js?v=20261216g"></script>
+<script src="assets/ui.js?v=20261216i"></script>
+<script src="assets/shop.js?v=20261216i"></script>
 </body>
 </html>
