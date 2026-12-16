@@ -202,7 +202,10 @@
   // 동네 단위로 확대하면 실제 지도(역·도로·아파트·공원)를 사이트 톤으로 눌러 깔아 줍니다.
   const DETAIL = 11;
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "g-tiles", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자' });
-  const detail = () => MAP.getZoom() >= DETAIL;
+  // 줌 10→12 사이에서 그래픽 지도와 실제 지도를 서서히 겹쳐 바꿉니다(0=그래픽, 1=실제 지도).
+  const mixOf = z => Math.min(1, Math.max(0, (z - 10) / 2));
+  let mixT = 0;
+  const detail = () => mixT >= .5;
   MAP.setMaxBounds([[32.4, 124.2], [39.4, 131.4]]);
   const svgR = L.svg({ padding: .5 });
   const DC = {}; studios.forEach(h => (DC[h.dc] ||= []).push(h));
@@ -215,10 +218,10 @@
     "광주": 284, "경북": 256, "경남": 268, "대구": 250, "울산": 278, "부산": 288, "제주": 298 };
   const fillOf = (p, n) => `hsl(${HUE[p.prov]}, ${n ? 62 : 48}%, ${(n ? 88 - 14 * Math.sqrt(n / maxDc) : 93).toFixed(1)}%)`;
   const styleOf = f => {
-    const p = f.properties, n = dcN(p.code), sel = p.code === selDc;
-    if (detail()) return { fillColor: "#000", fillOpacity: 0, color: sel ? "#2B2F38" : "#7A808C", weight: sel ? 3 : 1.2, dashArray: sel ? null : "4 5", opacity: sel ? .9 : .55 };
-    return sel ? { fillColor: fillOf(p, n), fillOpacity: 1, color: "#6D3FB8", weight: 3, dashArray: null } : { fillColor: fillOf(p, n), fillOpacity: 1, color: "#FFFFFF", weight: 1.2, dashArray: null };
-  };
+    const p = f.properties, n = dcN(p.code), sel = p.code === selDc, t = mixT;
+    const line = t < .5 ? (sel ? "#6D3FB8" : "#FFFFFF") : (sel ? "#2B2F38" : "#7A808C");
+    return { fillColor: fillOf(p, n), fillOpacity: (1 - t) * (sel && t > 0 ? .9 : 1), color: line, weight: sel ? 3 : 1.2, opacity: t < .5 ? 1 : (sel ? .9 : .5), dashArray: null };
+  };;
   const DCL = L.geoJSON(window.DISTRICTS, { renderer: svgR, style: styleOf, onEachFeature: (f, l) => {
     const p = f.properties, n = dcN(p.code);
     l.bindTooltip(`<b>${esc(p.prov)} ${esc(p.name)}</b><span>${n ? `클래스 ${n}개` : "아직 클래스 없음"}</span>`, { sticky: true, direction: "top", offset: [0, -8], className: "dc-tip" });
@@ -239,9 +242,16 @@
     const z = MAP.getZoom();
     if (z < 9.5) { cityL.addTo(MAP); lblHot.remove(); } else if (z < 12.5) { cityL.remove(); lblHot.addTo(MAP); } else { cityL.remove(); lblHot.remove(); }
     if (z >= 11 && z < 12.5) lblAll.addTo(MAP); else lblAll.remove();
-    const want = z >= DETAIL;
-    if (want !== MAP.hasLayer(tiles)) { want ? tiles.addTo(MAP) : tiles.remove(); restyle(); }
+    mix(z);
   };
+  const mix = z => {
+    const t = mixOf(z);
+    if (z >= 9 && !MAP.hasLayer(tiles)) { tiles.setOpacity(0).addTo(MAP); tiles.getContainer().style.transition = "opacity .55s ease"; }
+    if (MAP.hasLayer(tiles)) tiles.setOpacity(t);
+    if (t !== mixT) { mixT = t; restyle(); }
+  };
+  // 확대·축소 애니메이션이 시작될 때 목표 줌으로 바로 전환을 시작해 움직임과 함께 섞이게 합니다.
+  MAP.on("zoomanim", e => mix(e.zoom));
   MAP.on("zoomend", decor); decor();
   MAP.getContainer().addEventListener("click", () => MAP.scrollWheelZoom.enable(), { once: true });
   new ResizeObserver(() => MAP.invalidateSize()).observe(MAP.getContainer());
