@@ -62,8 +62,28 @@
   });
 
   // ---------- 헤더 카테고리 ----------
-  $("#catBar").innerHTML = `<a href="#explore" data-cat="">전체</a>` + D.categories.map(c => `<a href="#explore" data-cat="${c.id}">${esc(c.name)}</a>`).join("");
-  $("#catBar").addEventListener("click", e => { const a = e.target.closest("[data-cat]"); if (a) { e.preventDefault(); setFilter({ cat: a.dataset.cat }); } });
+  $("#catBar").innerHTML = `<button class="all" id="allMenu" aria-haspopup="dialog" aria-controls="catDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>전체</button>`
+    + D.categories.map(c => `<a href="#explore" data-cat="${c.id}">${esc(c.name)}</a>`).join("");
+  $("#catBar").addEventListener("click", e => {
+    if (e.target.closest("#allMenu")) { openDrawer("#catDrawer"); return; }
+    const a = e.target.closest("[data-cat]"); if (a) { e.preventDefault(); setFilter({ cat: a.dataset.cat }); }
+  });
+  // 전체 카테고리: 왼쪽은 대분류, 오른쪽은 대분류별 소분류가 이어지는 목록
+  const SUB = Object.fromEntries(D.subs.map(x => [x.id, x]));
+  $("#cmL").innerHTML = D.categories.map((c, i) => `<button data-jump="${c.id}" aria-current="${i === 0}"><span class="ic">${art(c.id, c.color, "cm-" + c.id, { label: "" })}</span>${esc(c.name)}</button>`).join("");
+  $("#cmR").innerHTML = D.categories.map(c => `<section class="cm-sec" id="cm-${c.id}"><h3>${esc(c.name)}<button data-mcat="${c.id}">전체 ${cls.filter(x => x.c === c.id).length}개 →</button></h3>
+    <ul>${D.subs.filter(x => x.cat === c.id).map(x => `<li><button data-msub="${x.id}"><span>${esc(x.name)}</span><small>${x.n}</small></button></li>`).join("")}</ul></section>`).join("");
+  $("#cmL").addEventListener("click", e => { const b = e.target.closest("[data-jump]"); if (b) $("#cmR").scrollTo({ top: $("#cm-" + b.dataset.jump).offsetTop - $("#cmR").offsetTop, behavior: "smooth" }); });
+  $("#cmR").addEventListener("scroll", () => {
+    const top = $("#cmR").scrollTop + $("#cmR").offsetTop + 24;
+    let cur = D.categories[0].id; D.categories.forEach(c => { if ($("#cm-" + c.id).offsetTop <= top) cur = c.id; });
+    $$("#cmL [data-jump]").forEach(b => b.setAttribute("aria-current", b.dataset.jump === cur));
+  }, { passive: true });
+  $("#cmR").addEventListener("click", e => {
+    const c = e.target.closest("[data-mcat]"), x = e.target.closest("[data-msub]");
+    if (c) { closeAll(); setFilter({ cat: c.dataset.mcat }); }
+    if (x) { closeAll(); setFilter({ cat: SUB[x.dataset.msub].cat, sub: x.dataset.msub }); }
+  });
 
   // ---------- 1. 메인 배너 ----------
   const topCat = Object.entries(cls.reduce((m, c) => (m[c.c] = (m[c.c] || 0) + c.hot, m), {})).sort((a, b) => b[1] - a[1])[0][0];
@@ -160,9 +180,34 @@
     const people = list.reduce((t, c) => t + c.rc, 0);
     return [man(list.reduce((t, c) => t + c.p, 0) / list.length) + "원", "★ " + (list.reduce((t, c) => t + c.rt * c.rc, 0) / people).toFixed(2)];
   };
-  const MAP = L.map("map", { scrollWheelZoom: false, zoomSnap: .5, minZoom: 6, maxZoom: 18 }).setView([36.3, 127.8], 7);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자' }).addTo(MAP);
+  const MAP = L.map("map", { scrollWheelZoom: false, zoomSnap: .5, minZoom: 6, maxZoom: 16, preferCanvas: false }).setView([36.3, 127.8], 7);
+  // 실제 지도 대신 사이트 톤에 맞춘 그래픽 약도(해안선·한강은 단순화한 모양)
+  MAP.attributionControl.setPrefix(false).addAttribution("원데이랩 약도 · 실제 축척과 다를 수 있어요");
+  MAP.setMaxBounds([[32.4, 124.2], [39.4, 131.4]]);
+  const LAND = [[37.75,126.55],[37.95,126.68],[38.10,127.10],[38.30,127.50],[38.31,128.00],[38.62,128.36],[38.20,128.62],[37.75,128.95],[37.45,129.20],[37.05,129.42],[36.60,129.40],[36.08,129.57],[35.80,129.48],[35.55,129.45],[35.20,129.25],[35.05,129.05],[35.02,128.80],[34.88,128.58],[34.80,128.30],[34.75,128.05],[34.73,127.72],[34.58,127.42],[34.45,127.10],[34.40,126.90],[34.30,126.52],[34.48,126.30],[34.75,126.38],[35.05,126.32],[35.40,126.45],[35.75,126.60],[35.98,126.68],[36.30,126.55],[36.55,126.30],[36.75,126.12],[36.95,126.35],[37.00,126.75],[37.25,126.66],[37.45,126.58],[37.62,126.50]];
+  const JEJU = Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 2 * Math.PI; return [33.38 + .17 * Math.sin(t), 126.55 + .37 * Math.cos(t)]; });
+  const SEOUL = [[37.70,127.03],[37.68,127.10],[37.64,127.12],[37.58,127.18],[37.55,127.18],[37.47,127.15],[37.45,127.06],[37.43,126.98],[37.46,126.90],[37.48,126.82],[37.55,126.79],[37.60,126.83],[37.65,126.90],[37.68,126.98]];
+  const HAN = [[37.62,126.66],[37.585,126.78],[37.565,126.86],[37.545,126.90],[37.533,126.94],[37.517,126.98],[37.512,127.01],[37.525,127.04],[37.530,127.07],[37.520,127.10],[37.535,127.13],[37.556,127.18],[37.575,127.25],[37.545,127.33]];
+  const svgR = L.svg({ padding: .5 });
+  L.polygon([LAND, JEJU], { renderer: svgR, className: "g-land", interactive: false }).addTo(MAP);
+  L.polygon(SEOUL, { renderer: svgR, className: "g-city", interactive: false }).addTo(MAP);
+  const river = L.polyline(HAN, { renderer: svgR, className: "g-river", interactive: false }).addTo(MAP);
+  const label = (ll, t, cls) => L.marker(ll, { interactive: false, keyboard: false, icon: L.divIcon({ className: "g-lbl " + cls, iconSize: null, html: `<span>${t}</span>` }) });
+  const PARKS = [["서울숲", 37.5444, 127.0374, 420], ["남산", 37.5512, 126.9882, 650], ["올림픽공원", 37.5207, 127.1216, 550], ["여의도공원", 37.5260, 126.9227, 330],
+    ["북한산", 37.6600, 126.9800, 1800], ["보라매공원", 37.4927, 126.9204, 300], ["월드컵공원", 37.5683, 126.8800, 520], ["해운대", 35.1587, 129.1604, 260], ["한라산", 33.3617, 126.5292, 6000]];
+  const parkL = L.layerGroup(PARKS.map(([t, la, lo, r]) => L.circle([la, lo], { radius: r, renderer: svgR, className: "g-park", interactive: false }))).addTo(MAP);
+  const parkT = L.layerGroup(PARKS.map(([t, la, lo]) => label([la, lo], t, "park")));
+  const cityL = L.layerGroup([["서울", 37.60, 126.99], ["인천", 37.46, 126.70], ["수원", 37.27, 127.01], ["강릉", 37.75, 128.88], ["대전", 36.35, 127.38],
+    ["대구", 35.87, 128.60], ["전주", 35.82, 127.15], ["광주", 35.16, 126.85], ["부산", 35.18, 129.07], ["제주", 33.40, 126.55]].map(([t, la, lo]) => label([la, lo], t, "city")));
+  const areaAt = {}; D.hosts.forEach(h => { const k = h.region_id + h.area; (areaAt[k] ||= { t: h.area, la: 0, lo: 0, n: 0 }); areaAt[k].la += h.lat; areaAt[k].lo += h.lng; areaAt[k].n++; });
+  const areaL = L.layerGroup(Object.values(areaAt).map(a => label([a.la / a.n + .004, a.lo / a.n], a.t, "area")));
+  const decor = () => {
+    const z = MAP.getZoom();
+    river.setStyle({ weight: Math.max(2, Math.min(18, (z - 8) * 3.2)) });
+    if (z <= 10) { cityL.addTo(MAP); areaL.remove(); } else { cityL.remove(); areaL.addTo(MAP); }
+    if (z >= 13) parkT.addTo(MAP); else parkT.remove();
+  };
+  MAP.on("zoomend", decor); decor();
   MAP.getContainer().addEventListener("click", () => MAP.scrollWheelZoom.enable(), { once: true });
   new ResizeObserver(() => MAP.invalidateSize()).observe(MAP.getContainer());
   const pins = L.layerGroup().addTo(MAP);
@@ -292,14 +337,14 @@
   rails.forEach(([k], i) => { const r = $("#rail-" + k); carousel(r, { interval: 4000 + i * 700, prev: $("[data-p]", r), next: $("[data-n]", r), play: $(".car-play", r) }); });
 
   // ---------- 5. 전체 클래스 + 필터 ----------
-  const F0 = { cat: "", reg: "", price: "", top: false, duo: false, indoor: false, sort: "rec", q: "" };
+  const F0 = { cat: "", sub: "", reg: "", price: "", top: false, duo: false, indoor: false, sort: "rec", q: "" };
   let F = { ...F0 }, shown = 16;
   $("#fCat").innerHTML = `<button class="chip" data-fcat="" aria-pressed="true">전체</button>` + D.categories.map(c => `<button class="chip" data-fcat="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join("");
   $("#fReg").innerHTML = `<option value="">지역 전체</option>` + D.regions.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("");
   function filtered() {
     const [lo, hi] = F.price ? F.price.split("-").map(v => v === "" ? Infinity : +v) : [0, Infinity];
     const q = F.q.trim().toLowerCase();
-    const list = cls.filter(c => (!F.cat || c.c === F.cat) && (!F.reg || c.r === F.reg) && c.p >= lo && c.p <= hi
+    const list = cls.filter(c => (!F.cat || c.c === F.cat) && (!F.sub || c.s === F.sub) && (!F.reg || c.r === F.reg) && c.p >= lo && c.p <= hi
       && (!F.top || c.rt >= 4.8) && (!F.duo || isDuo(c)) && (!F.indoor || !c.out)
       && (!q || (c.t + CAT[c.c].name + REG[c.r].name + HOST[c.h].name).toLowerCase().includes(q)));
     const S = { rec: (a, b) => score(b) - score(a), hot: (a, b) => b.hot - a.hot, rating: (a, b) => b.rt - a.rt, review: (a, b) => b.rc - a.rc, low: (a, b) => a.p - b.p, high: (a, b) => b.p - a.p };
@@ -308,7 +353,7 @@
   function renderGrid() {
     const list = filtered();
     $("#grid").innerHTML = list.length ? list.slice(0, shown).map(c => card(c)).join("") : `<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 클래스가 없어요</b>필터를 하나씩 풀어 보세요.</div>`;
-    $("#exCount").innerHTML = `${fmt(list.length)}개 클래스` + (F.q ? ` · ‘${esc(F.q)}’ 검색 결과 <button class="btn ghost sm" id="clearQ">검색 지우기</button>` : "");
+    $("#exCount").innerHTML = `${fmt(list.length)}개 클래스` + (F.sub ? `<span class="sub-pill">${esc(SUB[F.sub].name)}<button id="clearSub" aria-label="소분류 해제">×</button></span>` : "") + (F.q ? ` · ‘${esc(F.q)}’ 검색 결과 <button class="btn ghost sm" id="clearQ">검색 지우기</button>` : "");
     $("#moreBtn").hidden = shown >= list.length;
     $("#moreBtn").textContent = `더 보기 (${fmt(Math.min(16, list.length - shown))}개 더)`;
     $$("[data-fcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fcat === F.cat));
@@ -320,7 +365,7 @@
     if (scroll) $("#explore").scrollIntoView({ behavior: "smooth" });
   }
   const upd = p => { Object.assign(F, p); shown = 16; renderGrid(); };
-  $("#fCat").addEventListener("click", e => { const b = e.target.closest("[data-fcat]"); if (b) upd({ cat: b.dataset.fcat }); });
+  $("#fCat").addEventListener("click", e => { const b = e.target.closest("[data-fcat]"); if (b) upd({ cat: b.dataset.fcat, sub: "" }); });
   $("#fReg").onchange = e => upd({ reg: e.target.value });
   $("#fPrice").onchange = e => upd({ price: e.target.value });
   $("#sort").onchange = e => upd({ sort: e.target.value });
@@ -329,7 +374,7 @@
   $("#fIn").onclick = () => upd({ indoor: !F.indoor });
   $("#fReset").onclick = () => setFilter({}, false);
   $("#moreBtn").onclick = () => { shown += 16; renderGrid(); };
-  $("#exCount").addEventListener("click", e => { if (e.target.id === "clearQ") { $("#q").value = ""; upd({ q: "" }); } });
+  $("#exCount").addEventListener("click", e => { if (e.target.id === "clearSub") upd({ sub: "" }); if (e.target.id === "clearQ") { $("#q").value = ""; upd({ q: "" }); } });
   renderGrid();
 
   // ---------- 검색 자동완성 ----------
