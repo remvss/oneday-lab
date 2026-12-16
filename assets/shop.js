@@ -196,9 +196,13 @@
     const people = list.reduce((t, c) => t + c.rc, 0);
     return [man(list.reduce((t, c) => t + c.p, 0) / list.length) + "원", "★ " + (list.reduce((t, c) => t + c.rt * c.rc, 0) / people).toFixed(2)];
   };
-  const MAP = L.map("map", { scrollWheelZoom: false, zoomSnap: .5, minZoom: 6, maxZoom: 16, preferCanvas: false }).setView([36.3, 127.8], 7);
+  const MAP = L.map("map", { scrollWheelZoom: false, zoomSnap: .5, minZoom: 6, maxZoom: 18, preferCanvas: false }).setView([36.3, 127.8], 7);
   // 시·군·구 경계 지도: 클래스가 많은 구역일수록 진한 분홍
   MAP.attributionControl.setPrefix(false).addAttribution("경계: 통계청 2013 · southkorea-maps");
+  // 동네 단위로 확대하면 실제 지도(역·도로·아파트·공원)를 사이트 톤으로 눌러 깔아 줍니다.
+  const DETAIL = 11;
+  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "g-tiles", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자' });
+  const detail = () => MAP.getZoom() >= DETAIL;
   MAP.setMaxBounds([[32.4, 124.2], [39.4, 131.4]]);
   const svgR = L.svg({ padding: .5 });
   const DC = {}; studios.forEach(h => (DC[h.dc] ||= []).push(h));
@@ -211,9 +215,9 @@
     "광주": 284, "경북": 256, "경남": 268, "대구": 250, "울산": 278, "부산": 288, "제주": 298 };
   const fillOf = (p, n) => `hsl(${HUE[p.prov]}, ${n ? 62 : 48}%, ${(n ? 88 - 14 * Math.sqrt(n / maxDc) : 93).toFixed(1)}%)`;
   const styleOf = f => {
-    const p = f.properties, n = dcN(p.code);
-    return p.code === selDc ? { fillColor: fillOf(p, n), fillOpacity: 1, color: "#6D3FB8", weight: 3 }
-      : { fillColor: fillOf(p, n), fillOpacity: 1, color: "#FFFFFF", weight: 1.2 };
+    const p = f.properties, n = dcN(p.code), sel = p.code === selDc;
+    if (detail()) return { fillColor: fillOf(p, n), fillOpacity: sel ? .04 : .22, color: sel ? "#6D3FB8" : "#9B7BE0", weight: sel ? 3.5 : 1.5, dashArray: sel ? null : "5 5" };
+    return sel ? { fillColor: fillOf(p, n), fillOpacity: 1, color: "#6D3FB8", weight: 3, dashArray: null } : { fillColor: fillOf(p, n), fillOpacity: 1, color: "#FFFFFF", weight: 1.2, dashArray: null };
   };
   const DCL = L.geoJSON(window.DISTRICTS, { renderer: svgR, style: styleOf, onEachFeature: (f, l) => {
     const p = f.properties, n = dcN(p.code);
@@ -233,8 +237,10 @@
   const lblAll = L.layerGroup(Object.values(DCF).filter(p => !dcN(p.code)).map(p => label(p.c, esc(p.name), "dc")));
   const decor = () => {
     const z = MAP.getZoom();
-    if (z < 9.5) { cityL.addTo(MAP); lblHot.remove(); } else { cityL.remove(); lblHot.addTo(MAP); }
-    if (z >= 11) lblAll.addTo(MAP); else lblAll.remove();
+    if (z < 9.5) { cityL.addTo(MAP); lblHot.remove(); } else if (z < 12.5) { cityL.remove(); lblHot.addTo(MAP); } else { cityL.remove(); lblHot.remove(); }
+    if (z >= 11 && z < 12.5) lblAll.addTo(MAP); else lblAll.remove();
+    const want = z >= DETAIL;
+    if (want !== MAP.hasLayer(tiles)) { want ? tiles.addTo(MAP) : tiles.remove(); restyle(); }
   };
   MAP.on("zoomend", decor); decor();
   MAP.getContainer().addEventListener("click", () => MAP.scrollWheelZoom.enable(), { once: true });

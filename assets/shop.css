@@ -115,6 +115,7 @@ body { background: var(--surface); }
 .leaflet-tooltip.dc-tip { display: grid; gap: 1px; padding: 7px 10px; border: 0; border-radius: 10px; box-shadow: var(--shadow-up); font-size: 13px; }
 .leaflet-tooltip.dc-tip span { color: var(--ink-3); font-size: 12px; }
 .map path.leaflet-interactive { transition: fill .15s; }
+.map .g-tiles { filter: grayscale(.82) sepia(.18) hue-rotate(215deg) saturate(1.35) brightness(1.06) contrast(.93); }
 .g-lbl.city span { font-size: 13px; color: #5B4A86; }
 .map .leaflet-control-attribution { background: rgba(255, 255, 255, .7); font-size: 11px; color: var(--ink-3); }
 .map .leaflet-bar a { color: var(--ink-2); }
