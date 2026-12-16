@@ -115,7 +115,7 @@ body { background: var(--surface); }
 .leaflet-tooltip.dc-tip { display: grid; gap: 1px; padding: 7px 10px; border: 0; border-radius: 10px; box-shadow: var(--shadow-up); font-size: 13px; }
 .leaflet-tooltip.dc-tip span { color: var(--ink-3); font-size: 12px; }
 .map path.leaflet-interactive { transition: fill .15s; }
-.map .g-tiles { filter: grayscale(.82) sepia(.18) hue-rotate(215deg) saturate(1.35) brightness(1.06) contrast(.93); }
+.map .g-tiles { filter: saturate(.75) brightness(1.03); }
 .g-lbl.city span { font-size: 13px; color: #5B4A86; }
 .map .leaflet-control-attribution { background: rgba(255, 255, 255, .7); font-size: 11px; color: var(--ink-3); }
 .map .leaflet-bar a { color: var(--ink-2); }
@@ -124,11 +124,11 @@ body { background: var(--surface); }
 .pin { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: var(--c); border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); transition: transform .15s; }
 .pin b { transform: rotate(45deg); color: #fff; font-size: 12px; font-weight: 700; }
 .pin.dim { opacity: .35; }
-.pin.on { outline: 3px solid var(--brand); outline-offset: 1px; }
+.pin.on { outline: 3px solid #2B2F38; outline-offset: 1px; }
 .pin-i:hover .pin, .pin-i:focus-visible .pin { transform: rotate(-45deg) scale(1.15); }
-.clu { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #7E4FD6; color: #fff; font-weight: 700; font-size: 13px; line-height: 1.1; text-align: center; border: 3px solid rgba(255, 255, 255, .9); box-shadow: 0 0 0 6px rgba(126, 79, 214, .22); }
+.clu { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #2B2F38; color: #fff; font-weight: 700; font-size: 13px; line-height: 1.1; text-align: center; border: 3px solid rgba(255, 255, 255, .9); box-shadow: 0 0 0 6px rgba(43, 47, 56, .18); }
 .clu small { display: block; font-size: 10px; font-weight: 500; opacity: .9; }
-.me { width: 18px; height: 18px; border-radius: 50%; background: #4F5BD5; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(79, 91, 213, .25); }
+.me { width: 18px; height: 18px; border-radius: 50%; background: #1A73E8; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(26, 115, 232, .22); }
 .pop { min-width: 220px; }
 .pop h4 { font-size: 14px; font-weight: 700; margin: 0 0 2px; }
 .pop > small { color: var(--ink-3); font-size: 12px; }
@@ -188,6 +188,7 @@ body { background: var(--surface); }
 .d-meta { display: flex; gap: 6px; flex-wrap: wrap; }
 .d-host { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg); border-radius: 12px; font-size: 14px; }
 .d-host i { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; font-style: normal; display: grid; place-items: center; font-weight: 700; }
+.d-host .av { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #F4C2D7; }
 .d-host small { display: block; color: var(--ink-3); font-size: 12px; }
 .d-rate { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
 .d-rate .big { font-size: 40px; font-weight: 800; line-height: 1; text-align: center; }

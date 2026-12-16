@@ -216,14 +216,14 @@
   const fillOf = (p, n) => `hsl(${HUE[p.prov]}, ${n ? 62 : 48}%, ${(n ? 88 - 14 * Math.sqrt(n / maxDc) : 93).toFixed(1)}%)`;
   const styleOf = f => {
     const p = f.properties, n = dcN(p.code), sel = p.code === selDc;
-    if (detail()) return { fillColor: fillOf(p, n), fillOpacity: sel ? .04 : .22, color: sel ? "#6D3FB8" : "#9B7BE0", weight: sel ? 3.5 : 1.5, dashArray: sel ? null : "5 5" };
+    if (detail()) return { fillColor: "#000", fillOpacity: 0, color: sel ? "#2B2F38" : "#7A808C", weight: sel ? 3 : 1.2, dashArray: sel ? null : "4 5", opacity: sel ? .9 : .55 };
     return sel ? { fillColor: fillOf(p, n), fillOpacity: 1, color: "#6D3FB8", weight: 3, dashArray: null } : { fillColor: fillOf(p, n), fillOpacity: 1, color: "#FFFFFF", weight: 1.2, dashArray: null };
   };
   const DCL = L.geoJSON(window.DISTRICTS, { renderer: svgR, style: styleOf, onEachFeature: (f, l) => {
     const p = f.properties, n = dcN(p.code);
     l.bindTooltip(`<b>${esc(p.prov)} ${esc(p.name)}</b><span>${n ? `클래스 ${n}개` : "아직 클래스 없음"}</span>`, { sticky: true, direction: "top", offset: [0, -8], className: "dc-tip" });
     l.on({
-      mouseover: () => { if (p.code !== selDc) l.setStyle({ color: "#8A5CD6", weight: 2.2 }); l.bringToFront(); },
+      mouseover: () => { if (p.code !== selDc) l.setStyle(detail() ? { color: "#2B2F38", weight: 2, opacity: .8 } : { color: "#8A5CD6", weight: 2.2 }); l.bringToFront(); },
       mouseout: () => DCL.resetStyle(l),
       click: e => setDistrict(p.code, e.latlng),
     });
@@ -314,7 +314,7 @@
     $$("#regionChips [data-reg]").forEach(b => b.setAttribute("aria-pressed", "false"));
     const km = KM();
     nearLayer.clearLayers();
-    L.circle(at, { radius: km * 1000, color: "#7E4FD6", weight: 1.5, fillColor: "#7E4FD6", fillOpacity: .08, interactive: false }).addTo(nearLayer);
+    L.circle(at, { radius: km * 1000, color: "#2B2F38", weight: 1.5, dashArray: "6 6", fillColor: "#2B2F38", fillOpacity: .05, interactive: false }).addTo(nearLayer);
     L.marker(at, { title: mine ? "내 위치" : "고른 위치", interactive: false, icon: L.divIcon({ className: "me-i", iconSize: [18, 18], html: '<span class="me"></span>' }) }).addTo(nearLayer);
     const ranked = studios.map(h => ({ h, d: dist(at, h) })).sort((a, b) => a.d - b.d);
     const inR = ranked.filter(x => x.d <= km);
@@ -485,7 +485,7 @@
         <div class="d-info">
           <div class="d-meta"><span class="tag">${esc(CAT[c.c].name)}</span><span class="tag">${esc(REG[c.r].name)}</span>${HOT10.has(c.id) ? '<span class="tag hot">인기 TOP 10</span>' : ""}${isDuo(c) ? '<span class="tag brand">둘이 듣기 좋은</span>' : ""}${c.out ? '<span class="tag warn">야외</span>' : ""}</div>
           <h2 id="dTitle">${esc(c.t)}</h2>
-          <div class="d-host"><i>${esc(h.name.slice(0, 1))}</i><div>${esc(h.name)}<small>${esc(REG[h.region_id].name)} · 클래스 ${cls.filter(x => x.h === h.id).length}개 운영</small></div></div>
+          <div class="d-host">${PH[c.s]?.alt ? `<img class="av" src="img/sub/${c.s}-2.jpg" alt="${esc(h.name)} 공방 사진" loading="lazy">` : `<i>${esc(h.name.slice(0, 1))}</i>`}<div>${esc(h.name)}<small>${esc(REG[h.region_id].name)} · 클래스 ${cls.filter(x => x.h === h.id).length}개 운영</small></div></div>
           <div class="d-facts"><div><small>누적 예약</small><b class="num">${fmt(c.n)}건</b></div><div><small>최근 3개월</small><b class="num">${fmt(c.hot)}건</b></div><div><small>둘 이상 예약</small><b class="num">${Math.round(c.duo * 100)}%</b></div></div>
           <div class="d-rate"><div class="big num">${c.rt.toFixed(1)}<small>후기 ${fmt(c.rc)}개</small></div>
             <div>${c.rd.map((v, i) => `<div class="rbar"><span>${5 - i}점</span><i style="--w:${(v / max * 100).toFixed(1)}%"></i><span class="num">${fmt(v)}</span></div>`).join("")}</div></div>
@@ -544,7 +544,7 @@
   $("#openCredits").onclick = () => {
     const subName = Object.fromEntries(D.subs.map(x => [x.id, x.name]));
     $("#creditList").innerHTML = `<p class="muted small" style="margin-bottom:12px">클래스 사진은 상업적 이용이 허락된 공개 라이선스 사진입니다(Openverse 검색). 사진은 분위기를 보여 주는 예시이며 실제 수업 모습과 다를 수 있어요.</p>`
-      + Object.entries(PH).map(([k, v]) => `<div class="credit"><img src="img/sub/${k}.jpg" alt="" loading="lazy"><div><b>${esc(subName[k] || k)}</b><small>${esc(v.by)} · ${esc(v.lic)}${v.mod ? " · 잘라서 사용" : ""}</small>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">원본 보기</a>` : ""}</div></div>`).join("");
+      + Object.entries(PH).map(([k, v]) => `<div class="credit"><img src="img/sub/${k}.jpg" alt="" loading="lazy"><div><b>${esc(subName[k] || k)}</b><small>${esc(v.by)} · ${esc(v.lic)}${v.mod ? " · 잘라서 사용" : ""}</small>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">원본 보기</a>` : ""}${v.alt ? `<small>공방 프로필 사진: ${esc(v.by2)} · ${esc(v.lic2)}</small>${v.url2 ? `<a href="${esc(v.url2)}" target="_blank" rel="noopener noreferrer">원본 보기</a>` : ""}` : ""}</div></div>`).join("");
     openDrawer("#creditDrawer");
   };
   $("#openWish").onclick = () => { renderWish(); openDrawer("#wishDrawer"); };
