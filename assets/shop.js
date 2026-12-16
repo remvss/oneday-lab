@@ -65,25 +65,37 @@
   $("#catBar").innerHTML = `<button class="all" id="allMenu" aria-haspopup="dialog" aria-controls="catDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>전체</button>`
     + D.categories.map(c => `<a href="#explore" data-cat="${c.id}">${esc(c.name)}</a>`).join("");
   $("#catBar").addEventListener("click", e => {
-    if (e.target.closest("#allMenu")) { openDrawer("#catDrawer"); return; }
+    if (e.target.closest("#allMenu")) { openCatMenu(); return; }
     const a = e.target.closest("[data-cat]"); if (a) { e.preventDefault(); setFilter({ cat: a.dataset.cat }); }
   });
-  // 전체 카테고리: 왼쪽은 대분류, 오른쪽은 대분류별 소분류가 이어지는 목록
+  // 전체 카테고리: 대분류 → 중분류 → 소분류를 차례로 골라 아래 '보기'로 적용
   const SUB = Object.fromEntries(D.subs.map(x => [x.id, x]));
-  $("#cmL").innerHTML = D.categories.map((c, i) => `<button data-jump="${c.id}" aria-current="${i === 0}"><span class="ic">${art(c.id, c.color, "cm-" + c.id, { label: "" })}</span>${esc(c.name)}</button>`).join("");
-  $("#cmR").innerHTML = D.categories.map(c => `<section class="cm-sec" id="cm-${c.id}"><h3>${esc(c.name)}<button data-mcat="${c.id}">전체 ${cls.filter(x => x.c === c.id).length}개 →</button></h3>
-    <ul>${D.subs.filter(x => x.cat === c.id).map(x => `<li><button data-msub="${x.id}"><span>${esc(x.name)}</span><small>${x.n}</small></button></li>`).join("")}</ul></section>`).join("");
-  $("#cmL").addEventListener("click", e => { const b = e.target.closest("[data-jump]"); if (b) $("#cmR").scrollTo({ top: $("#cm-" + b.dataset.jump).offsetTop - $("#cmR").offsetTop, behavior: "smooth" }); });
-  $("#cmR").addEventListener("scroll", () => {
-    const top = $("#cmR").scrollTop + $("#cmR").offsetTop + 24;
-    let cur = D.categories[0].id; D.categories.forEach(c => { if ($("#cm-" + c.id).offsetTop <= top) cur = c.id; });
-    $$("#cmL [data-jump]").forEach(b => b.setAttribute("aria-current", b.dataset.jump === cur));
-  }, { passive: true });
-  $("#cmR").addEventListener("click", e => {
-    const c = e.target.closest("[data-mcat]"), x = e.target.closest("[data-msub]");
-    if (c) { closeAll(); setFilter({ cat: c.dataset.mcat }); }
-    if (x) { closeAll(); setFilter({ cat: SUB[x.dataset.msub].cat, sub: x.dataset.msub }); }
+  const MID = Object.fromEntries(D.mids.map(x => [x.id, x]));
+  let mpick = { cat: D.categories[0].id, mid: "", sub: "" };
+  const cnt = p => cls.filter(c => (!p.cat || c.c === p.cat) && (!p.mid || c.m === p.mid) && (!p.sub || c.s === p.sub)).length;
+  const opt = (k, v, sel, label, n, extra = "") => `<button role="option" data-${k}="${v}" aria-selected="${sel}" class="${extra}">${label}<small>${n}</small>${k !== "sub" && v ? '<span class="chev">›</span>' : ""}</button>`;
+  function drawMenu() {
+    $("#cmL1").innerHTML = D.categories.map(c => `<button role="option" data-cat1="${c.id}" aria-selected="${mpick.cat === c.id}"><span class="ic">${art(c.id, c.color, "cm-" + c.id, { label: "" })}</span>${esc(c.name)}<span class="chev">›</span></button>`).join("");
+    const mids = D.mids.filter(m => m.cat === mpick.cat);
+    $("#cmL2").innerHTML = opt("mid", "", !mpick.mid, "전체", cnt({ cat: mpick.cat }), "all") + mids.map(m => opt("mid", m.id, mpick.mid === m.id, esc(m.name), m.n)).join("");
+    $("#cmL3").innerHTML = mpick.mid
+      ? opt("sub", "", !mpick.sub, "전체", MID[mpick.mid].n, "all") + MID[mpick.mid].subs.map(id => opt("sub", id, mpick.sub === id, esc(SUB[id].name), SUB[id].n)).join("")
+      : `<p class="hint">중분류를 고르면<br>소분류가 나와요</p>`;
+    const path = [esc(CAT[mpick.cat].name), mpick.mid && esc(MID[mpick.mid].name), mpick.sub && esc(SUB[mpick.sub].name)].filter(Boolean);
+    $("#cmPath").innerHTML = path.map((t, i) => i === path.length - 1 ? `<b>${t}</b>` : t).join("<i>›</i>");
+    $("#cmGo").textContent = `클래스 ${fmt(cnt(mpick))}개 보기`;
+  }
+  $("#catDrawer").addEventListener("click", e => {
+    const c = e.target.closest("[data-cat1]"), m = e.target.closest("[data-mid]"), x = e.target.closest("[data-sub]");
+    if (c) mpick = { cat: c.dataset.cat1, mid: "", sub: "" };
+    else if (m) mpick = { ...mpick, mid: m.dataset.mid, sub: "" };
+    else if (x) mpick = { ...mpick, sub: x.dataset.sub };
+    else return;
+    drawMenu();
   });
+  $("#cmReset").onclick = () => { mpick = { cat: D.categories[0].id, mid: "", sub: "" }; drawMenu(); };
+  $("#cmGo").onclick = () => { closeAll(); setFilter({ cat: mpick.cat, mid: mpick.mid, sub: mpick.sub }); };
+  const openCatMenu = () => { if (F.cat) mpick = { cat: F.cat, mid: F.mid, sub: F.sub }; drawMenu(); openDrawer("#catDrawer"); };
 
   // ---------- 1. 메인 배너 ----------
   const topCat = Object.entries(cls.reduce((m, c) => (m[c.c] = (m[c.c] || 0) + c.hot, m), {})).sort((a, b) => b[1] - a[1])[0][0];
@@ -181,31 +193,39 @@
     return [man(list.reduce((t, c) => t + c.p, 0) / list.length) + "원", "★ " + (list.reduce((t, c) => t + c.rt * c.rc, 0) / people).toFixed(2)];
   };
   const MAP = L.map("map", { scrollWheelZoom: false, zoomSnap: .5, minZoom: 6, maxZoom: 16, preferCanvas: false }).setView([36.3, 127.8], 7);
-  // 실제 지도 대신 사이트 톤에 맞춘 그래픽 약도(해안선·한강은 단순화한 모양)
-  MAP.attributionControl.setPrefix(false).addAttribution("원데이랩 약도 · 실제 축척과 다를 수 있어요");
+  // 시·군·구 경계 지도: 클래스가 많은 구역일수록 진한 분홍
+  MAP.attributionControl.setPrefix(false).addAttribution("경계: 통계청 2013 · southkorea-maps");
   MAP.setMaxBounds([[32.4, 124.2], [39.4, 131.4]]);
-  const LAND = [[37.75,126.55],[37.95,126.68],[38.10,127.10],[38.30,127.50],[38.31,128.00],[38.62,128.36],[38.20,128.62],[37.75,128.95],[37.45,129.20],[37.05,129.42],[36.60,129.40],[36.08,129.57],[35.80,129.48],[35.55,129.45],[35.20,129.25],[35.05,129.05],[35.02,128.80],[34.88,128.58],[34.80,128.30],[34.75,128.05],[34.73,127.72],[34.58,127.42],[34.45,127.10],[34.40,126.90],[34.30,126.52],[34.48,126.30],[34.75,126.38],[35.05,126.32],[35.40,126.45],[35.75,126.60],[35.98,126.68],[36.30,126.55],[36.55,126.30],[36.75,126.12],[36.95,126.35],[37.00,126.75],[37.25,126.66],[37.45,126.58],[37.62,126.50]];
-  const JEJU = Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 2 * Math.PI; return [33.38 + .17 * Math.sin(t), 126.55 + .37 * Math.cos(t)]; });
-  const SEOUL = [[37.70,127.03],[37.68,127.10],[37.64,127.12],[37.58,127.18],[37.55,127.18],[37.47,127.15],[37.45,127.06],[37.43,126.98],[37.46,126.90],[37.48,126.82],[37.55,126.79],[37.60,126.83],[37.65,126.90],[37.68,126.98]];
-  const HAN = [[37.62,126.66],[37.585,126.78],[37.565,126.86],[37.545,126.90],[37.533,126.94],[37.517,126.98],[37.512,127.01],[37.525,127.04],[37.530,127.07],[37.520,127.10],[37.535,127.13],[37.556,127.18],[37.575,127.25],[37.545,127.33]];
   const svgR = L.svg({ padding: .5 });
-  L.polygon([LAND, JEJU], { renderer: svgR, className: "g-land", interactive: false }).addTo(MAP);
-  L.polygon(SEOUL, { renderer: svgR, className: "g-city", interactive: false }).addTo(MAP);
-  const river = L.polyline(HAN, { renderer: svgR, className: "g-river", interactive: false }).addTo(MAP);
+  const DC = {}; studios.forEach(h => (DC[h.dc] ||= []).push(h));
+  const dcN = code => (DC[code] || []).reduce((t, h) => t + byHost[h.id].length, 0);
+  const maxDc = Math.max(...Object.keys(DC).map(dcN));
+  const fillOf = n => n ? `rgba(214,41,118,${(.14 + .5 * Math.sqrt(n / maxDc)).toFixed(2)})` : "#FFFFFF";
+  const DCF = Object.fromEntries(window.DISTRICTS.features.map(f => [f.properties.code, f.properties]));
+  let selDc = null;
+  const styleOf = f => f.properties.code === selDc
+    ? { fillColor: fillOf(dcN(f.properties.code)), fillOpacity: 1, color: "#D62976", weight: 3 }
+    : { fillColor: fillOf(dcN(f.properties.code)), fillOpacity: 1, color: "#E3B7C9", weight: 1 };
+  const DCL = L.geoJSON(window.DISTRICTS, { renderer: svgR, style: styleOf, onEachFeature: (f, l) => {
+    const p = f.properties, n = dcN(p.code);
+    l.bindTooltip(`<b>${esc(p.prov)} ${esc(p.name)}</b><span>${n ? `클래스 ${n}개` : "아직 클래스 없음"}</span>`, { sticky: true, direction: "top", offset: [0, -8], className: "dc-tip" });
+    l.on({
+      mouseover: () => { if (p.code !== selDc) l.setStyle({ color: "#D62976", weight: 2, fillColor: n ? fillOf(n) : "#FDEBF3" }); },
+      mouseout: () => DCL.resetStyle(l),
+      click: e => setDistrict(p.code, e.latlng),
+    });
+  } }).addTo(MAP);
+  const dcLayer = code => DCL.getLayers().find(l => l.feature.properties.code === code);
+  const restyle = () => DCL.eachLayer(l => DCL.resetStyle(l));
   const label = (ll, t, cls) => L.marker(ll, { interactive: false, keyboard: false, icon: L.divIcon({ className: "g-lbl " + cls, iconSize: null, html: `<span>${t}</span>` }) });
-  const PARKS = [["서울숲", 37.5444, 127.0374, 420], ["남산", 37.5512, 126.9882, 650], ["올림픽공원", 37.5207, 127.1216, 550], ["여의도공원", 37.5260, 126.9227, 330],
-    ["북한산", 37.6600, 126.9800, 1800], ["보라매공원", 37.4927, 126.9204, 300], ["월드컵공원", 37.5683, 126.8800, 520], ["해운대", 35.1587, 129.1604, 260], ["한라산", 33.3617, 126.5292, 6000]];
-  const parkL = L.layerGroup(PARKS.map(([t, la, lo, r]) => L.circle([la, lo], { radius: r, renderer: svgR, className: "g-park", interactive: false }))).addTo(MAP);
-  const parkT = L.layerGroup(PARKS.map(([t, la, lo]) => label([la, lo], t, "park")));
   const cityL = L.layerGroup([["서울", 37.60, 126.99], ["인천", 37.46, 126.70], ["수원", 37.27, 127.01], ["강릉", 37.75, 128.88], ["대전", 36.35, 127.38],
     ["대구", 35.87, 128.60], ["전주", 35.82, 127.15], ["광주", 35.16, 126.85], ["부산", 35.18, 129.07], ["제주", 33.40, 126.55]].map(([t, la, lo]) => label([la, lo], t, "city")));
-  const areaAt = {}; D.hosts.forEach(h => { const k = h.region_id + h.area; (areaAt[k] ||= { t: h.area, la: 0, lo: 0, n: 0 }); areaAt[k].la += h.lat; areaAt[k].lo += h.lng; areaAt[k].n++; });
-  const areaL = L.layerGroup(Object.values(areaAt).map(a => label([a.la / a.n + .004, a.lo / a.n], a.t, "area")));
+  const lblHot = L.layerGroup(Object.values(DCF).filter(p => dcN(p.code)).map(p => label(p.c, esc(p.name), "dc hot")));
+  const lblAll = L.layerGroup(Object.values(DCF).filter(p => !dcN(p.code)).map(p => label(p.c, esc(p.name), "dc")));
   const decor = () => {
     const z = MAP.getZoom();
-    river.setStyle({ weight: Math.max(2, Math.min(18, (z - 8) * 3.2)) });
-    if (z <= 10) { cityL.addTo(MAP); areaL.remove(); } else { cityL.remove(); areaL.addTo(MAP); }
-    if (z >= 13) parkT.addTo(MAP); else parkT.remove();
+    if (z < 9.5) { cityL.addTo(MAP); lblHot.remove(); } else { cityL.remove(); lblHot.addTo(MAP); }
+    if (z >= 11) lblAll.addTo(MAP); else lblAll.remove();
   };
   MAP.on("zoomend", decor); decor();
   MAP.getContainer().addEventListener("click", () => MAP.scrollWheelZoom.enable(), { once: true });
@@ -258,7 +278,7 @@
   };
   // 지역 고르기
   function setRegion(id, fly = true) {
-    focusReg = id; clearNear();
+    focusReg = id; clearNear(); if (selDc) { selDc = null; restyle(); }
     $$("#regionChips [data-reg]").forEach(b => b.setAttribute("aria-pressed", b.dataset.reg === id));
     const list = cls.filter(c => c.r === id);
     const [avgP, avgR] = avgOf(list);
@@ -275,7 +295,7 @@
   const KM = () => +$("#radius [aria-pressed=true]").dataset.km;
   function clearNear() { near = null; nearLayer.clearLayers(); }
   function setNear(at, mine) {
-    focusReg = null; near = { at, mine };
+    focusReg = null; near = { at, mine }; if (selDc) { selDc = null; restyle(); }
     $$("#regionChips [data-reg]").forEach(b => b.setAttribute("aria-pressed", "false"));
     const km = KM();
     nearLayer.clearLayers();
@@ -294,7 +314,21 @@
     MAP.flyToBounds(bounds, { duration: .7, maxZoom: 15 });
     drawPins();
   }
-  MAP.on("click", e => setNear(e.latlng, false));
+  function setDistrict(code, at) {
+    focusReg = null; nearLayer.clearLayers(); near = { at, mine: false }; selDc = code; restyle();
+    $$("#regionChips [data-reg]").forEach(b => b.setAttribute("aria-pressed", "false"));
+    const p = DCF[code];
+    const ranked = studios.map(h => ({ h, d: dist(at, h) })).sort((a, b) => a.d - b.d);
+    const inD = ranked.filter(x => x.h.dc === code);
+    const use = inD.length ? inD : ranked.slice(0, 3);
+    const items = use.flatMap(({ h, d }) => byHost[h.id].map(c => ({ c, d }))).sort((a, b) => a.d - b.d || score(b.c) - score(a.c));
+    const [avgP, avgR] = avgOf(items.map(x => x.c));
+    showRail(items.slice(0, 12).map(x => card(x.c, 0, x.d)),
+      inD.length ? `${esc(p.prov)} ${esc(p.name)}<small>누른 곳에서 가까운 순</small>` : `${esc(p.prov)} ${esc(p.name)}엔 아직 클래스가 없어요<small>가장 가까운 공방 ${use.length}곳을 보여 드려요</small>`,
+      [["클래스", (inD.length ? items.length : 0) + "개"], ["공방", inD.length + "곳"], ["평균 가격", avgP], ["평균 평점", avgR]], null);
+    MAP.flyToBounds(inD.length ? dcLayer(code).getBounds() : L.latLngBounds([at, ...use.map(x => [x.h.lat, x.h.lng])]).pad(.2), { maxZoom: 14, duration: .7 });
+    drawPins();
+  }
   $("#radius").addEventListener("click", e => {
     const b = e.target.closest("[data-km]"); if (!b) return;
     $$("#radius button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -337,14 +371,14 @@
   rails.forEach(([k], i) => { const r = $("#rail-" + k); carousel(r, { interval: 4000 + i * 700, prev: $("[data-p]", r), next: $("[data-n]", r), play: $(".car-play", r) }); });
 
   // ---------- 5. 전체 클래스 + 필터 ----------
-  const F0 = { cat: "", sub: "", reg: "", price: "", top: false, duo: false, indoor: false, sort: "rec", q: "" };
+  const F0 = { cat: "", mid: "", sub: "", reg: "", price: "", top: false, duo: false, indoor: false, sort: "rec", q: "" };
   let F = { ...F0 }, shown = 16;
   $("#fCat").innerHTML = `<button class="chip" data-fcat="" aria-pressed="true">전체</button>` + D.categories.map(c => `<button class="chip" data-fcat="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join("");
   $("#fReg").innerHTML = `<option value="">지역 전체</option>` + D.regions.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("");
   function filtered() {
     const [lo, hi] = F.price ? F.price.split("-").map(v => v === "" ? Infinity : +v) : [0, Infinity];
     const q = F.q.trim().toLowerCase();
-    const list = cls.filter(c => (!F.cat || c.c === F.cat) && (!F.sub || c.s === F.sub) && (!F.reg || c.r === F.reg) && c.p >= lo && c.p <= hi
+    const list = cls.filter(c => (!F.cat || c.c === F.cat) && (!F.mid || c.m === F.mid) && (!F.sub || c.s === F.sub) && (!F.reg || c.r === F.reg) && c.p >= lo && c.p <= hi
       && (!F.top || c.rt >= 4.8) && (!F.duo || isDuo(c)) && (!F.indoor || !c.out)
       && (!q || (c.t + CAT[c.c].name + REG[c.r].name + HOST[c.h].name).toLowerCase().includes(q)));
     const S = { rec: (a, b) => score(b) - score(a), hot: (a, b) => b.hot - a.hot, rating: (a, b) => b.rt - a.rt, review: (a, b) => b.rc - a.rc, low: (a, b) => a.p - b.p, high: (a, b) => b.p - a.p };
@@ -353,7 +387,7 @@
   function renderGrid() {
     const list = filtered();
     $("#grid").innerHTML = list.length ? list.slice(0, shown).map(c => card(c)).join("") : `<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 클래스가 없어요</b>필터를 하나씩 풀어 보세요.</div>`;
-    $("#exCount").innerHTML = `${fmt(list.length)}개 클래스` + (F.sub ? `<span class="sub-pill">${esc(SUB[F.sub].name)}<button id="clearSub" aria-label="소분류 해제">×</button></span>` : "") + (F.q ? ` · ‘${esc(F.q)}’ 검색 결과 <button class="btn ghost sm" id="clearQ">검색 지우기</button>` : "");
+    $("#exCount").innerHTML = `${fmt(list.length)}개 클래스` + (F.mid || F.sub ? `<span class="sub-pill">${esc(F.sub ? MID[F.mid].name + " › " + SUB[F.sub].name : MID[F.mid].name)}<button id="clearSub" aria-label="세부 분류 해제">×</button></span>` : "") + (F.q ? ` · ‘${esc(F.q)}’ 검색 결과 <button class="btn ghost sm" id="clearQ">검색 지우기</button>` : "");
     $("#moreBtn").hidden = shown >= list.length;
     $("#moreBtn").textContent = `더 보기 (${fmt(Math.min(16, list.length - shown))}개 더)`;
     $$("[data-fcat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fcat === F.cat));
@@ -365,7 +399,7 @@
     if (scroll) $("#explore").scrollIntoView({ behavior: "smooth" });
   }
   const upd = p => { Object.assign(F, p); shown = 16; renderGrid(); };
-  $("#fCat").addEventListener("click", e => { const b = e.target.closest("[data-fcat]"); if (b) upd({ cat: b.dataset.fcat, sub: "" }); });
+  $("#fCat").addEventListener("click", e => { const b = e.target.closest("[data-fcat]"); if (b) upd({ cat: b.dataset.fcat, mid: "", sub: "" }); });
   $("#fReg").onchange = e => upd({ reg: e.target.value });
   $("#fPrice").onchange = e => upd({ price: e.target.value });
   $("#sort").onchange = e => upd({ sort: e.target.value });
@@ -374,7 +408,7 @@
   $("#fIn").onclick = () => upd({ indoor: !F.indoor });
   $("#fReset").onclick = () => setFilter({}, false);
   $("#moreBtn").onclick = () => { shown += 16; renderGrid(); };
-  $("#exCount").addEventListener("click", e => { if (e.target.id === "clearSub") upd({ sub: "" }); if (e.target.id === "clearQ") { $("#q").value = ""; upd({ q: "" }); } });
+  $("#exCount").addEventListener("click", e => { if (e.target.id === "clearSub") upd({ mid: "", sub: "" }); if (e.target.id === "clearQ") { $("#q").value = ""; upd({ q: "" }); } });
   renderGrid();
 
   // ---------- 검색 자동완성 ----------

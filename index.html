@@ -10,8 +10,8 @@
 <title>원데이랩 · 하루 만에 배우는 원데이클래스</title>
 <meta name="description" content="공예·베이킹·드로잉·플라워 등 320개 원데이클래스를 지역별로 찾고 바로 예약하세요.">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="assets/base.css?v=20261216c">
-<link rel="stylesheet" href="assets/shop.css?v=20261216c">
+<link rel="stylesheet" href="assets/base.css?v=20261216g">
+<link rel="stylesheet" href="assets/shop.css?v=20261216g">
 </head>
 <body>
 <header class="top">
@@ -46,7 +46,7 @@
   <!-- 2. 지도로 찾기 -->
   <section class="wrap sec" id="region">
     <div class="sec-h">
-      <div><h2>지도로 클래스 찾기</h2><p class="muted">지역을 고르거나, 지도를 눌러 그 자리 주변의 클래스를 찾아보세요.</p></div>
+      <div><h2>지도로 클래스 찾기</h2><p class="muted">지역을 고르거나, 지도에서 시·군·구를 눌러 그 동네 클래스를 찾아보세요.</p></div>
     </div>
     <div class="region">
       <div class="map-box">
@@ -56,7 +56,7 @@
           <div class="seg" id="radius" role="group" aria-label="찾는 반경"><button data-km="1">1km</button><button data-km="3" aria-pressed="true">3km</button><button data-km="5">5km</button><button data-km="10">10km</button></div>
           <button class="btn sm" id="mapAll">전국 보기</button>
         </div>
-        <p class="map-note">지도를 누르면 그 자리를 기준으로 찾아요. 공방 위치는 데모용 예시 좌표예요.</p>
+        <p class="map-note">진한 구역일수록 클래스가 많아요. 공방 위치는 데모용 예시 좌표예요.</p>
       </div>
       <div class="region-r">
         <div class="region-chips scroll" id="regionChips"></div>
@@ -117,13 +117,20 @@
 <div class="scrim" id="scrim"></div>
 <div class="modal" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden></div>
 <aside class="drawer left" id="catDrawer" aria-label="전체 카테고리"><div class="drawer-h"><h2>전체 카테고리</h2><button class="icon-btn" data-close aria-label="닫기"></button></div>
-  <div class="catmenu"><nav class="cm-l" id="cmL" aria-label="대분류"></nav><div class="cm-r" id="cmR"></div></div></aside>
+  <div class="cm-path" id="cmPath" aria-live="polite"></div>
+  <div class="catmenu">
+    <div class="cm-col" role="listbox" aria-label="대분류" id="cmL1"></div>
+    <div class="cm-col" role="listbox" aria-label="중분류" id="cmL2"></div>
+    <div class="cm-col" role="listbox" aria-label="소분류" id="cmL3"></div>
+  </div>
+  <div class="cm-foot"><button class="btn" id="cmReset">초기화</button><button class="btn primary" id="cmGo"></button></div></aside>
 <aside class="drawer" id="wishDrawer" aria-label="찜 목록"><div class="drawer-h"><h2>찜한 클래스</h2><button class="icon-btn" data-close aria-label="닫기"></button></div><div class="drawer-b" id="wishList"></div></aside>
 <aside class="drawer" id="bookDrawer" aria-label="예약 내역"><div class="drawer-h"><h2>예약 내역</h2><button class="icon-btn" data-close aria-label="닫기"></button></div><div class="drawer-b" id="bookList"></div></aside>
 
-<script src="data/common.js?v=20261216c"></script>
+<script src="data/districts.js?v=20261216g"></script>
+<script src="data/common.js?v=20261216g"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="assets/ui.js?v=20261216c"></script>
-<script src="assets/shop.js?v=20261216c"></script>
+<script src="assets/ui.js?v=20261216g"></script>
+<script src="assets/shop.js?v=20261216g"></script>
 </body>
 </html>
