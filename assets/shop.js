@@ -515,7 +515,7 @@
     $("#pp").textContent = pick.people + "명";
     const btn = $("#reserve");
     btn.disabled = !(pick.day && pick.time);
-    btn.textContent = !pick.day ? "날짜를 골라 주세요" : !pick.time ? "시간을 골라 주세요" : `${won(total - (cp?.amt || 0))} 예약하기`;
+    btn.textContent = !pick.day ? "날짜를 골라 주세요" : !pick.time ? "시간을 골라 주세요" : `${won(total - (cp?.amt || 0))} 결제하기`;
   }
   dlg.addEventListener("click", e => {
     const t = e.target;
@@ -524,11 +524,10 @@
     const tm = t.closest("[data-time]"); if (tm) { pick.time = tm.dataset.time; $$("[data-time]", dlg).forEach(b => b.setAttribute("aria-pressed", b === tm)); paintBill(); }
     const p = t.closest("[data-p]"); if (p) { pick.people = Math.min(8, Math.max(1, pick.people + +p.dataset.p)); paintBill(); }
     const w = t.closest(".wish[data-id]"); if (w) toggleWish(w.dataset.id);
+    // 날짜·시간을 다 골랐으면 결제 페이지로 넘어갑니다(고른 내용은 주소에 담아 보냄).
     if (t.closest("#reserve") && pick.day && pick.time) {
-      const c = cur, cp = bestCoupon(c, pick.people), total = c.p * pick.people;
-      books = [{ id: "B" + Date.now(), cls: c.id, day: pick.day, time: pick.time, people: pick.people, pay: total - (cp?.amt || 0), coupon: cp?.k.name || "" }, ...books];
-      saveBooks(); renderBooks(); closeAll();
-      toast(`${pick.day.slice(5).replace("-", "월 ")}일 ${pick.time} 예약을 마쳤어요`);
+      const qs = new URLSearchParams({ c: cur.id, d: pick.day, t: pick.time, p: pick.people });
+      location.href = "checkout.html?" + qs;
     }
   });
   function closeAll() {
@@ -555,7 +554,7 @@
   }
   function renderBooks() {
     $("#bookList").innerHTML = books.length ? books.map(b => { const c = BY[b.cls]; return `<div class="li"><span class="s-art" data-open="${c.id}">${thumb(c)}</span>
-      <div><h4 data-open="${c.id}">${esc(c.t)}</h4><p>${esc(b.day)} ${esc(b.time)} · ${b.people}명 · ${won(b.pay)}${b.coupon ? " · 쿠폰 적용" : ""}</p></div><button class="x" data-cancel="${b.id}">예약 취소</button></div>`; }).join("")
+      <div><h4 data-open="${c.id}">${esc(c.t)}</h4><p>${esc(b.day)} ${esc(b.time)} · ${b.people}명 · ${won(b.pay)}${b.coupon ? " · 쿠폰 적용" : ""}${b.method ? ` · ${esc(b.method)}` : ""}</p>${b.no ? `<p class="muted small">예약 번호 ${esc(b.no)}</p>` : ""}</div><button class="x" data-cancel="${b.id}">예약 취소</button></div>`; }).join("")
       : `<div class="empty"><b>예약한 클래스가 없어요</b>클래스를 골라 날짜와 인원을 정해 보세요.</div>`;
   }
   document.addEventListener("click", e => {
@@ -568,4 +567,12 @@
     if (e.target.closest(".drawer [data-open]")) $$(".drawer").forEach(d => d.classList.remove("on"));
   });
   paintCounts();
+
+  // 결제 페이지에서 돌아올 때: #c=클래스ID → 그 클래스 상세 다시 열기, #books → 예약 내역 열기
+  const fromHash = () => {
+    const h = location.hash;
+    if (h.startsWith("#c=") && BY[h.slice(3)]) { openDetail(h.slice(3)); history.replaceState(null, "", location.pathname); }
+    else if (h === "#books") { renderBooks(); openDrawer("#bookDrawer"); history.replaceState(null, "", location.pathname); }
+  };
+  fromHash(); addEventListener("hashchange", fromHash);
 }

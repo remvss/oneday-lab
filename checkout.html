@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#D62976">
+<title>결제하기 · 원데이랩</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/base.css?v=20261216q">
+<link rel="stylesheet" href="assets/checkout.css?v=20261216q">
+</head>
+<body>
+<header class="co-top">
+  <div class="wrap co-top-in">
+    <a class="co-back" href="./" id="backLink" aria-label="클래스로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <a class="logo" href="./" aria-label="원데이랩 홈"><i aria-hidden="true"></i>원데이랩</a>
+    <ol class="steps" aria-label="예약 단계">
+      <li class="done"><b>1</b>클래스 선택</li>
+      <li class="now" aria-current="step" id="st2"><b>2</b>결제</li>
+      <li id="st3"><b>3</b>예약 완료</li>
+    </ol>
+  </div>
+</header>
+
+<p class="demo-note wrap">시연용 결제 화면이에요. 결제 버튼을 눌러도 실제로 돈이 나가지 않고, 입력한 정보는 이 브라우저에만 저장돼요.</p>
+
+<!-- 결제 단계 -->
+<main class="wrap co" id="payView" hidden>
+  <form class="co-main" id="payForm" novalidate>
+    <section class="box">
+      <div class="box-h"><h2>예약 정보</h2><a class="link" id="editLink" href="./">변경</a></div>
+      <div class="sel" id="selBox"></div>
+    </section>
+
+    <section class="box">
+      <h2>예약자 정보</h2>
+      <div class="flds">
+        <label class="fld"><span>이름</span><input id="fName" name="name" autocomplete="name" maxlength="20" placeholder="홍길동" required><em class="err" id="eName"></em></label>
+        <label class="fld"><span>휴대폰 번호</span><input id="fPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-1234-5678" required><em class="err" id="ePhone"></em></label>
+        <label class="fld full"><span>강사님께 남길 말 <small>(선택)</small></span><textarea id="fMemo" name="memo" rows="2" maxlength="200" placeholder="예) 왼손잡이예요, 커플로 참여해요"></textarea></label>
+      </div>
+      <p class="hint">수업 하루 전에 이 번호로 안내 문자가 가요.</p>
+    </section>
+
+    <section class="box">
+      <h2>쿠폰</h2>
+      <div class="opts" id="coupons" role="radiogroup" aria-label="쿠폰 선택"></div>
+    </section>
+
+    <section class="box">
+      <h2>결제 수단</h2>
+      <div class="pays" id="pays" role="radiogroup" aria-label="결제 수단">
+        <label class="pay"><input type="radio" name="pay" value="card" checked><span><b>신용·체크카드</b><small>모든 카드 사용 가능</small></span></label>
+        <label class="pay"><input type="radio" name="pay" value="easy"><span><b>간편결제</b><small>휴대폰에 등록한 결제 앱</small></span></label>
+        <label class="pay"><input type="radio" name="pay" value="bank"><span><b>계좌이체</b><small>실시간 이체</small></span></label>
+        <label class="pay"><input type="radio" name="pay" value="phone"><span><b>휴대폰 결제</b><small>통신요금과 함께 청구</small></span></label>
+      </div>
+      <div class="sub-opt" id="cardOpt">
+        <label class="fld"><span>할부</span>
+          <select id="fInst"><option value="0">일시불</option><option value="2">2개월</option><option value="3">3개월</option><option value="6">6개월</option></select>
+        </label>
+      </div>
+      <em class="err" id="ePay"></em>
+    </section>
+
+    <section class="box">
+      <h2>약관 동의</h2>
+      <label class="agree all"><input type="checkbox" id="agAll"><span>모두 동의해요</span></label>
+      <div class="agree-list">
+        <label class="agree"><input type="checkbox" class="ag" data-req="1"><span><b class="req">필수</b> 취소·환불 규정 확인</span><button type="button" class="link" data-more="refund">보기</button></label>
+        <div class="more-txt" id="more-refund" hidden>수업 3일 전까지 취소하면 전액, 1~2일 전은 50%를 돌려드려요. 수업 당일 취소와 불참은 환불되지 않아요. 야외 클래스가 날씨로 취소되면 전액 환불해 드려요.</div>
+        <label class="agree"><input type="checkbox" class="ag" data-req="1"><span><b class="req">필수</b> 개인정보 수집·이용 동의</span><button type="button" class="link" data-more="privacy">보기</button></label>
+        <div class="more-txt" id="more-privacy" hidden>예약 확인과 수업 안내를 위해 이름과 휴대폰 번호를 모으고, 수업이 끝나고 1년 뒤 지워요. 이 시연 사이트에서는 서버로 보내지 않고 이 브라우저에만 저장해요.</div>
+        <label class="agree"><input type="checkbox" class="ag"><span><b class="opt">선택</b> 새 클래스·할인 소식 받기</span></label>
+      </div>
+      <em class="err" id="eAgree"></em>
+    </section>
+  </form>
+
+  <aside class="co-side">
+    <div class="box sum-box">
+      <h2>결제 금액</h2>
+      <div class="bill" id="bill"></div>
+      <button class="btn primary pay-btn" id="payBtn" type="submit" form="payForm"></button>
+      <p class="hint center">위 내용을 확인했고, 결제에 동의해요.</p>
+    </div>
+  </aside>
+</main>
+
+<!-- 완료 단계 -->
+<main class="wrap done" id="doneView" hidden tabindex="-1">
+  <div class="done-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path d="M14 24.5l7 7 13-14"/></svg></div>
+  <h1>예약을 마쳤어요</h1>
+  <p class="muted" id="doneSub"></p>
+  <div class="box receipt" id="receipt"></div>
+  <div class="done-act">
+    <a class="btn" href="./#books">예약 내역 보기</a>
+    <a class="btn primary" href="./#explore">다른 클래스 둘러보기</a>
+  </div>
+</main>
+
+<!-- 잘못 들어온 경우 -->
+<main class="wrap done" id="missView" hidden>
+  <h1>예약 정보를 찾을 수 없어요</h1>
+  <p class="muted">클래스 상세에서 날짜·시간·인원을 고른 뒤 결제를 눌러 주세요.</p>
+  <div class="done-act"><a class="btn primary" href="./#explore">클래스 보러 가기</a></div>
+</main>
+
+<div class="paying" id="paying" hidden role="status" aria-live="polite"><div><i class="spin" aria-hidden="true"></i><b>결제를 진행하고 있어요</b><small>창을 닫지 말고 잠시만 기다려 주세요.</small></div></div>
+
+<script src="data/photos.js?v=20261216q"></script>
+<script src="data/common.js?v=20261216q"></script>
+<script src="assets/ui.js?v=20261216q"></script>
+<script src="assets/checkout.js?v=20261216q"></script>
+</body>
+</html>
