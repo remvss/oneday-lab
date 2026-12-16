@@ -492,7 +492,7 @@
       <div class="sum"><span>결제 금액</span><span class="num">${won(total - (cp?.amt || 0))}</span></div>`;
     $("#pp").textContent = pick.people + "명";
     const btn = $("#reserve");
-    btn.disabled = !(pick.day && pick.time);
+    btn.classList.toggle("wait", !(pick.day && pick.time));
     btn.textContent = !pick.day ? "날짜를 골라 주세요" : !pick.time ? "시간을 골라 주세요" : `${won(total - (cp?.amt || 0))} 결제하기`;
   }
   dlg.addEventListener("click", e => {
@@ -503,6 +503,13 @@
     const p = t.closest("[data-p]"); if (p) { pick.people = Math.min(8, Math.max(1, pick.people + +p.dataset.p)); paintBill(); }
     const w = t.closest(".wish[data-id]"); if (w) toggleWish(w.dataset.id);
     // 날짜·시간을 다 골랐으면 결제 페이지로 넘어갑니다(고른 내용은 주소에 담아 보냄).
+    if (t.closest("#reserve") && !(pick.day && pick.time)) {
+      const box = $(pick.day ? "#times" : "#days", dlg);
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      box.classList.remove("need"); void box.offsetWidth; box.classList.add("need");
+      toast(pick.day ? "시간을 먼저 골라 주세요" : "날짜를 먼저 골라 주세요");
+      return;
+    }
     if (t.closest("#reserve") && pick.day && pick.time) {
       const qs = new URLSearchParams({ c: cur.id, d: pick.day, t: pick.time, p: pick.people });
       location.href = "checkout.html?" + qs;
