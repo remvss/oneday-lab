@@ -107,18 +107,10 @@ body { background: var(--surface); }
 .region-title { font-size: 18px; font-weight: 700; letter-spacing: -.02em; margin-top: 14px; }
 .region-title small { font-size: 13px; font-weight: 500; color: var(--ink-3); margin-left: 6px; }
 .leaflet-container { font: inherit; }
-.map.leaflet-container { background: #D6ECFA radial-gradient(rgba(255, 255, 255, .55) 1px, transparent 1.3px) 0 0 / 16px 16px; }
-.g-lbl { background: none; border: 0; pointer-events: none; }
-.g-lbl span { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 700; letter-spacing: -.02em; }
-.g-lbl.dc span { font-size: 11px; font-weight: 600; color: #9A9EA8; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
-.g-lbl.dc.hot span { font-size: 12px; font-weight: 700; color: #4B2A7A; }
+.map.leaflet-container { background: #E8EEF3; }
 .leaflet-tooltip.dc-tip { display: grid; gap: 1px; padding: 7px 10px; border: 0; border-radius: 10px; box-shadow: var(--shadow-up); font-size: 13px; }
 .leaflet-tooltip.dc-tip span { color: var(--ink-3); font-size: 12px; }
 .map path.leaflet-interactive { transition: fill .15s, fill-opacity .55s ease, stroke .55s ease, stroke-opacity .55s ease; }
-.map .g-lbl { animation: lblIn .45s ease both; }
-@keyframes lblIn { from { opacity: 0; } }
-.map .g-tiles { filter: none; }
-.g-lbl.city span { font-size: 13px; color: #5B4A86; }
 .map .leaflet-control-attribution { background: rgba(255, 255, 255, .7); font-size: 11px; color: var(--ink-3); }
 .map .leaflet-bar a { color: var(--ink-2); }
 .leaflet-container a.leaflet-popup-close-button { width: 28px; height: 28px; font-size: 20px; }

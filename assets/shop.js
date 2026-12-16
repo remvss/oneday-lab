@@ -197,51 +197,29 @@
     return [man(list.reduce((t, c) => t + c.p, 0) / list.length) + "원", "★ " + (list.reduce((t, c) => t + c.rt * c.rc, 0) / people).toFixed(2)];
   };
   const MAP = L.map("map", { scrollWheelZoom: false, zoomSnap: .5, minZoom: 6, maxZoom: 18, preferCanvas: false }).setView([36.3, 127.8], 7);
-  // 시·군·구 경계 지도: 클래스가 많은 구역일수록 진한 분홍
+  // 실제 지도(역·도로·아파트·공원) 위에 시·군·구 경계를 얇은 회색 선으로 얹고, 구역을 누르면 그 동네 클래스를 보여 줍니다.
   MAP.attributionControl.setPrefix(false).addAttribution("경계: 통계청 2013 · southkorea-maps");
-  // 동네 단위로 확대하면 실제 지도(역·도로·아파트·공원)를 사이트 톤으로 눌러 깔아 줍니다.
-  const DETAIL = 11;
-  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "g-tiles", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자' });
-  // 줌 10→12 사이에서 그래픽 지도와 실제 지도를 서서히 겹쳐 바꿉니다(0=그래픽, 1=실제 지도).
-  const mixOf = z => Math.min(1, Math.max(0, (z - 10) / 2));
-  const mixT = 1; // 그래픽 구역 채우기 없이 실제 지도만 씁니다.
-  const detail = () => mixT >= .5;
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자' }).addTo(MAP);
   MAP.setMaxBounds([[32.4, 124.2], [39.4, 131.4]]);
   const svgR = L.svg({ padding: .5 });
   const DC = {}; studios.forEach(h => (DC[h.dc] ||= []).push(h));
   const dcN = code => (DC[code] || []).reduce((t, h) => t + byHost[h.id].length, 0);
-  const maxDc = Math.max(...Object.keys(DC).map(dcN));
   const DCF = Object.fromEntries(window.DISTRICTS.features.map(f => [f.properties.code, f.properties]));
   let selDc = null;
-  // 시·도마다 키컬러 스펙트럼(보라~청보라)에서 조금씩 다른 연보라, 클래스가 많을수록 살짝 진하게
-  const HUE = { "서울": 272, "인천": 252, "경기": 262, "강원": 246, "충북": 282, "충남": 292, "세종": 286, "대전": 276, "전북": 300, "전남": 294,
-    "광주": 284, "경북": 256, "경남": 268, "대구": 250, "울산": 278, "부산": 288, "제주": 298 };
-  const fillOf = (p, n) => `hsl(${HUE[p.prov]}, ${n ? 62 : 48}%, ${(n ? 88 - 14 * Math.sqrt(n / maxDc) : 93).toFixed(1)}%)`;
-  const styleOf = f => {
-    const p = f.properties, n = dcN(p.code), sel = p.code === selDc, t = mixT;
-    const line = t < .5 ? (sel ? "#6D3FB8" : "#FFFFFF") : (sel ? "#2B2F38" : "#7A808C");
-    return { fillColor: fillOf(p, n), fillOpacity: (1 - t) * (sel && t > 0 ? .9 : 1), color: line, weight: sel ? 3 : 1.2, opacity: t < .5 ? 1 : (sel ? .9 : .5), dashArray: null };
-  };;
+  const styleOf = f => f.properties.code === selDc
+    ? { fillColor: "#2B2F38", fillOpacity: .06, color: "#2B2F38", weight: 3, opacity: .9 }
+    : { fillColor: "#000", fillOpacity: 0, color: "#7A808C", weight: 1.2, opacity: .5 };
   const DCL = L.geoJSON(window.DISTRICTS, { renderer: svgR, style: styleOf, onEachFeature: (f, l) => {
     const p = f.properties, n = dcN(p.code);
     l.bindTooltip(`<b>${esc(p.prov)} ${esc(p.name)}</b><span>${n ? `클래스 ${n}개` : "아직 클래스 없음"}</span>`, { sticky: true, direction: "top", offset: [0, -8], className: "dc-tip" });
     l.on({
-      mouseover: () => { if (p.code !== selDc) l.setStyle(detail() ? { color: "#2B2F38", weight: 2, opacity: .8 } : { color: "#8A5CD6", weight: 2.2 }); l.bringToFront(); },
+      mouseover: () => { if (p.code !== selDc) l.setStyle({ color: "#2B2F38", weight: 2, opacity: .8 }); l.bringToFront(); },
       mouseout: () => DCL.resetStyle(l),
       click: e => setDistrict(p.code, e.latlng),
     });
   } }).addTo(MAP);
   const dcLayer = code => DCL.getLayers().find(l => l.feature.properties.code === code);
   const restyle = () => DCL.eachLayer(l => DCL.resetStyle(l));
-  const label = (ll, t, cls) => L.marker(ll, { interactive: false, keyboard: false, icon: L.divIcon({ className: "g-lbl " + cls, iconSize: null, html: `<span>${t}</span>` }) });
-  const cityL = L.layerGroup([["서울", 37.60, 126.99], ["인천", 37.46, 126.70], ["수원", 37.27, 127.01], ["강릉", 37.75, 128.88], ["대전", 36.35, 127.38],
-    ["대구", 35.87, 128.60], ["전주", 35.82, 127.15], ["광주", 35.16, 126.85], ["부산", 35.18, 129.07], ["제주", 33.40, 126.55]].map(([t, la, lo]) => label([la, lo], t, "city")));
-  const lblHot = L.layerGroup(Object.values(DCF).filter(p => dcN(p.code)).map(p => label(p.c, esc(p.name), "dc hot")));
-  const lblAll = L.layerGroup(Object.values(DCF).filter(p => !dcN(p.code)).map(p => label(p.c, esc(p.name), "dc")));
-  // 지명은 실제 지도에 이미 있으므로 따로 라벨을 얹지 않습니다.
-  const decor = () => {};
-  tiles.addTo(MAP);
-  MAP.on("zoomend", decor); decor();
   MAP.getContainer().addEventListener("click", () => MAP.scrollWheelZoom.enable(), { once: true });
   new ResizeObserver(() => MAP.invalidateSize()).observe(MAP.getContainer());
   const pins = L.layerGroup().addTo(MAP);
