@@ -117,7 +117,7 @@ body { background: var(--surface); }
 .map path.leaflet-interactive { transition: fill .15s, fill-opacity .55s ease, stroke .55s ease, stroke-opacity .55s ease; }
 .map .g-lbl { animation: lblIn .45s ease both; }
 @keyframes lblIn { from { opacity: 0; } }
-.map .g-tiles { filter: saturate(.75) brightness(1.03); }
+.map .g-tiles { filter: none; }
 .g-lbl.city span { font-size: 13px; color: #5B4A86; }
 .map .leaflet-control-attribution { background: rgba(255, 255, 255, .7); font-size: 11px; color: var(--ink-3); }
 .map .leaflet-bar a { color: var(--ink-2); }

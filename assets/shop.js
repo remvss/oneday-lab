@@ -204,7 +204,7 @@
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "g-tiles", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자' });
   // 줌 10→12 사이에서 그래픽 지도와 실제 지도를 서서히 겹쳐 바꿉니다(0=그래픽, 1=실제 지도).
   const mixOf = z => Math.min(1, Math.max(0, (z - 10) / 2));
-  let mixT = 0;
+  const mixT = 1; // 그래픽 구역 채우기 없이 실제 지도만 씁니다.
   const detail = () => mixT >= .5;
   MAP.setMaxBounds([[32.4, 124.2], [39.4, 131.4]]);
   const svgR = L.svg({ padding: .5 });
@@ -238,20 +238,9 @@
     ["대구", 35.87, 128.60], ["전주", 35.82, 127.15], ["광주", 35.16, 126.85], ["부산", 35.18, 129.07], ["제주", 33.40, 126.55]].map(([t, la, lo]) => label([la, lo], t, "city")));
   const lblHot = L.layerGroup(Object.values(DCF).filter(p => dcN(p.code)).map(p => label(p.c, esc(p.name), "dc hot")));
   const lblAll = L.layerGroup(Object.values(DCF).filter(p => !dcN(p.code)).map(p => label(p.c, esc(p.name), "dc")));
-  const decor = () => {
-    const z = MAP.getZoom();
-    if (z < 9.5) { cityL.addTo(MAP); lblHot.remove(); } else if (z < 12.5) { cityL.remove(); lblHot.addTo(MAP); } else { cityL.remove(); lblHot.remove(); }
-    if (z >= 11 && z < 12.5) lblAll.addTo(MAP); else lblAll.remove();
-    mix(z);
-  };
-  const mix = z => {
-    const t = mixOf(z);
-    if (z >= 9 && !MAP.hasLayer(tiles)) { tiles.setOpacity(0).addTo(MAP); tiles.getContainer().style.transition = "opacity .55s ease"; }
-    if (MAP.hasLayer(tiles)) tiles.setOpacity(t);
-    if (t !== mixT) { mixT = t; restyle(); }
-  };
-  // 확대·축소 애니메이션이 시작될 때 목표 줌으로 바로 전환을 시작해 움직임과 함께 섞이게 합니다.
-  MAP.on("zoomanim", e => mix(e.zoom));
+  // 지명은 실제 지도에 이미 있으므로 따로 라벨을 얹지 않습니다.
+  const decor = () => {};
+  tiles.addTo(MAP);
   MAP.on("zoomend", decor); decor();
   MAP.getContainer().addEventListener("click", () => MAP.scrollWheelZoom.enable(), { once: true });
   new ResizeObserver(() => MAP.invalidateSize()).observe(MAP.getContainer());
